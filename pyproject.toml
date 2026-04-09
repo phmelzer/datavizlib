@@ -1,0 +1,18 @@
+[project]
+name = "datavizlib"
+version = "0.1.0"
+description = "Data visualization and storytelling library"
+dependencies = [
+    "matplotlib",
+    "pandas"
+]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
