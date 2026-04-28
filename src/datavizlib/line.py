@@ -56,14 +56,13 @@ class LineChart(BaseChart):
         x_data = self._data[self._x_column]
         y_data = self._data[self._y_column]
 
-        # Plot line with first color from palette
-        color = self._get_next_color(0)
+        # Plot line
         self.ax.plot(
             x_data,
             y_data,
-            color=color,
+            color="#000000",
             linewidth=2,
-            marker="o",
+            marker=None,
             markersize=4,
         )
 

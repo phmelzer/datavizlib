@@ -59,6 +59,7 @@ class BaseChart:
         Args:
             title (str)
             subtitle (str, optional)
+            legend (list, optional): List of legend labels for multi-line charts
             x_label (str)
             y_label (str)
             footnote (str)
@@ -81,6 +82,7 @@ class BaseChart:
 
         self.color_palette = self.DEFAULT_PALETTE.copy()
         self.background_color = "#808080"
+        self.black_color = "#000000"
 
     def _validate_inputs(self, title, x_label, y_label, footnote):
         """Ensure required elements are provided."""
@@ -98,6 +100,7 @@ class BaseChart:
         Ensures that titles and subtitles have sufficient space and do not
         overlap with the chart area.
         """
+
         if self.subtitle:
             top_margin = 0.80  # More space for subtitle
         else:
@@ -107,7 +110,7 @@ class BaseChart:
             left=0.0,
             right=1.0,
             top=top_margin,
-            bottom=0.12,
+            bottom=0.15,
         )
 
     def _get_color_palette(self):
@@ -217,7 +220,7 @@ class BaseChart:
         bbox_axes = bbox.transformed(self.ax.transAxes.inverted())
 
         # Position label so its top aligns with top tick
-        self.ax.yaxis.set_label_coords(-0.08, y_axes - bbox_axes.height)
+        self.ax.yaxis.set_label_coords(-0.10, y_axes - bbox_axes.height)
 
     def _align_x_label_to_tick(self):
         """
@@ -235,12 +238,8 @@ class BaseChart:
         x_display, _ = self.ax.transData.transform((first_tick, 0))
         x_axes, _ = self.ax.transAxes.inverted().transform((x_display, 0))
 
-        # Get label bounding box
-        bbox = self.ax.xaxis.label.get_window_extent(renderer=renderer)
-        bbox_axes = bbox.transformed(self.ax.transAxes.inverted())
-
         # Position at left edge of first tick
-        self.ax.xaxis.set_label_coords(x_axes, -0.08)
+        self.ax.xaxis.set_label_coords(x_axes, -0.10)
 
     def _get_ylabel_bbox(self):
         """Get y-label bounding box in figure coordinates."""
