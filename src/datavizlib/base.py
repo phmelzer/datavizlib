@@ -98,10 +98,10 @@ class BaseChart:
         Ensures that titles and subtitles have sufficient space and do not
         overlap with the chart area.
         """
-        if hasattr(self, "subtitle") and self.subtitle:
-            top_margin = 0.82
+        if self.subtitle:
+            top_margin = 0.80  # More space for subtitle
         else:
-            top_margin = 0.88
+            top_margin = 0.88  # Less space needed
 
         self.fig.subplots_adjust(
             left=0.0,
@@ -109,8 +109,6 @@ class BaseChart:
             top=top_margin,
             bottom=0.12,
         )
-
-        self.title_offset = 0.04
 
     def _get_color_palette(self):
         """Return the chart color palette."""
@@ -266,12 +264,14 @@ class BaseChart:
         The title should communicate the key message or insight,
         not just describe the data.
         """
-        pos = self.ax.get_position()
         ylabel_bbox = self._get_ylabel_bbox()
+
+        # Position based on whether subtitle exists
+        y_pos = 0.91 if self.subtitle else 0.94
 
         self.title_bbox = self.fig.text(
             ylabel_bbox["x0"],
-            pos.y1 + self.title_offset,
+            y_pos,
             self.title,
             fontsize=self.FONT_SIZES["title"],
             ha="left",
@@ -286,20 +286,12 @@ class BaseChart:
         if not self.subtitle:
             return
 
-        pos = self.ax.get_position()
         ylabel_bbox = self._get_ylabel_bbox()
 
-        # Get title bounding box to calculate proper spacing
-        renderer = self.fig.canvas.get_renderer()
-        title_bbox = self.title_bbox.get_window_extent(renderer=renderer)
-        title_bbox_fig = title_bbox.transformed(self.fig.transFigure.inverted())
-
-        subtitle_spacing = 0.03 if self.subtitle else 0
-
-        # Position subtitle below title
+        # Fixed offset below title
         self.fig.text(
             ylabel_bbox["x0"],
-            title_bbox_fig.y0 - subtitle_spacing,
+            0.86,
             self.subtitle,
             fontsize=self.FONT_SIZES["subtitle"],
             ha="left",
