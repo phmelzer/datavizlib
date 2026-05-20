@@ -25,7 +25,7 @@ class BaseChart:
       clarity, interpretability, and credibility.
 
     - Create visual hierarchy:
-      Uses alignment and intentional white space to guide the viewer’s eye
+      Uses alignment and intentional white space to guide the viewer's eye
       and improve readability.
 
     - Use color strategically:
@@ -151,7 +151,7 @@ class BaseChart:
         # Force layout calculation
         self.fig.canvas.draw()
 
-        # Align labels for readability
+        # Align labels to axis boundaries
         self._align_y_label_to_tick()
         self._align_x_label_to_tick()
 
@@ -204,42 +204,47 @@ class BaseChart:
 
     def _align_y_label_to_tick(self):
         """
-        Align y-label with the top tick.
+        Align y-label top with the top of the y-axis.
 
-        Improves scanability and reduces unnecessary eye movement.
+        The label's top edge aligns with where the axis line ends,
+        improving scanability and reducing unnecessary eye movement.
         """
         renderer = self.fig.canvas.get_renderer()
-        top_tick = max(self.ax.get_yticks())
 
-        # Convert data coordinates to axes coordinates
-        _, y_display = self.ax.transData.transform((0, top_tick))
-        _, y_axes = self.ax.transAxes.inverted().transform((0, y_display))
+        # Place at a known reference point to measure offset
+        ref_y = 0.5
+        self.ax.yaxis.set_label_coords(-0.10, ref_y)
+        self.fig.canvas.draw()
 
-        # Get label bounding box
+        # Measure where the top of the label ended up in axes coords
         bbox = self.ax.yaxis.label.get_window_extent(renderer=renderer)
         bbox_axes = bbox.transformed(self.ax.transAxes.inverted())
 
-        # Position label so its top aligns with top tick
-        self.ax.yaxis.set_label_coords(-0.10, y_axes - bbox_axes.height)
+        # Shift so the label's top (y1) aligns with axis top (1.0)
+        shift = 1.0 - bbox_axes.y1
+        self.ax.yaxis.set_label_coords(-0.10, ref_y + shift)
 
     def _align_x_label_to_tick(self):
         """
-        Align x-label with the first tick.
+        Align x-label left with the start of the x-axis.
 
-        Supports natural left-to-right reading flow.
+        The label's left edge aligns with where the axis line begins,
+        supporting natural left-to-right reading flow.
         """
         renderer = self.fig.canvas.get_renderer()
 
-        # Get first tick position
-        xticks = self.ax.get_xticks()
-        first_tick = min(xticks)
+        # Place at a known reference point to measure offset
+        ref_x = 0.5
+        self.ax.xaxis.set_label_coords(ref_x, -0.10)
+        self.fig.canvas.draw()
 
-        # Convert to axes coordinates
-        x_display, _ = self.ax.transData.transform((first_tick, 0))
-        x_axes, _ = self.ax.transAxes.inverted().transform((x_display, 0))
+        # Measure where the left of the label ended up in axes coords
+        bbox = self.ax.xaxis.label.get_window_extent(renderer=renderer)
+        bbox_axes = bbox.transformed(self.ax.transAxes.inverted())
 
-        # Position at left edge of first tick
-        self.ax.xaxis.set_label_coords(x_axes, -0.10)
+        # Shift so the label's left (x0) aligns with axis start (0.0)
+        shift = 0.0 - bbox_axes.x0
+        self.ax.xaxis.set_label_coords(ref_x + shift, -0.10)
 
     def _get_ylabel_bbox(self):
         """Get y-label bounding box in figure coordinates."""
@@ -301,18 +306,14 @@ class BaseChart:
         """
         Add footnote below chart.
 
+        Aligns with the start of the x-axis for visual consistency.
         Should include data source and assumptions.
         """
         if not self.footnote:
             return
 
-        # Align footnote with first x-axis tick (same as x-label)
-        renderer = self.fig.canvas.get_renderer()
-        xticks = self.ax.get_xticks()
-        first_tick = min(xticks)
-
-        # Convert to figure coordinates
-        x_display, _ = self.ax.transData.transform((first_tick, 0))
+        # Get the x-axis start (x=0 in axes coords) in figure coordinates
+        x_display, _ = self.ax.transAxes.transform((0, 0))
         x_fig, _ = self.fig.transFigure.inverted().transform((x_display, 0))
 
         self.fig.text(
