@@ -1,4 +1,4 @@
-from datavizlib.base import BaseChart
+from datavizlib.charts.base import BaseChart
 import pandas as pd
 
 
