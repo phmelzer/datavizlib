@@ -1,11 +1,11 @@
 """
-BaseChart - Base class for building consistent chart types.
+BaseChart - Base class for building consistent charts.
 
 A minimal, opinionated layer on top of matplotlib that helps create
 charts that are easy to read and quick to understand.
 
-It enforces a consistent layout and visual structure, focusing on
-alignment, hierarchy, and clarity.
+It enforces a consistent layout and visual structure, focusing on alignment, hierarchy,
+and clarity.
 """
 
 import matplotlib.pyplot as plt
@@ -14,27 +14,10 @@ import matplotlib.pyplot as plt
 class BaseChart:
     """
     Base chart class enforcing a clear and consistent layout for data visualizations.
-
-    Key principles:
-    - Reduce clutter:
-      Removes unnecessary visual elements introduced by matplotlib defaults
-      to keep the focus on the data.
-
-    - Enforce essential context:
-      Every chart requires a title, axis labels, and a footnote to ensure
-      clarity, interpretability, and credibility.
-
-    - Create visual hierarchy:
-      Uses alignment and intentional white space to guide the viewer's eye
-      and improve readability.
-
-    - Use color strategically:
-      Non-essential elements are de-emphasized using neutral tones (grey),
-      reserving color for meaningful highlights.
     """
 
     # ALDI color palette
-    DEFAULT_PALETTE = [
+    ALDI_PALETTE = [
         "#00005F",  # Navy
         "#FF7800",  # Orange
         "#FFC800",  # Yellow
@@ -43,7 +26,6 @@ class BaseChart:
         "#439538",  # Green
     ]
 
-    # Typography hierarchy
     FONT_SIZES = {
         "title": 14,
         "subtitle": 10,
@@ -59,7 +41,6 @@ class BaseChart:
         Args:
             title (str)
             subtitle (str, optional)
-            legend (list, optional): List of legend labels for multi-line charts
             x_label (str)
             y_label (str)
             footnote (str)
@@ -80,8 +61,11 @@ class BaseChart:
 
         self._configure_layout()
 
-        self.color_palette = self.DEFAULT_PALETTE.copy()
+        self.color_palette = self.ALDI_PALETTE.copy()
+
+        # Grey as background color leaving black and other colors for stronger contrast
         self.background_color = "#808080"
+
         self.black_color = "#000000"
 
     def _validate_inputs(self, title, x_label, y_label, footnote):
@@ -121,13 +105,32 @@ class BaseChart:
         """Return a color from the palette."""
         return self.color_palette[index % len(self.color_palette)]
 
+    def add_data(self, df, **kwargs):
+        """
+        Add data to the chart.
+
+        This is a standard interface for all chart types. Subclasses must
+        override this method to implement their specific data handling logic.
+
+        Args:
+            df: pandas DataFrame containing the data
+            **kwargs: Chart-specific arguments (e.g., x, y for LineChart)
+
+        Returns:
+            self for method chaining
+
+        Raises:
+            NotImplementedError: Always (must be overridden by subclass)
+        """
+        raise NotImplementedError("Subclasses must implement add_data()")
+
     def build(self):
         """
         Assemble chart following best practices.
 
         Steps:
         1. Remove visual clutter
-        2. Add and style labels
+        2. Add and style axis labels
         3. Align labels for readability
         4. Add title, subtitle, and footnote
 
