@@ -2,13 +2,6 @@
 
 Opinionated matplotlib-based Python tooling for building clean, consistent, presentation-ready charts.
 
-## Features
-
-- Simple, reusable chart classes for business reporting
-- Storytelling-friendly defaults and layout structure
-- Built on top of `matplotlib` with minimal ceremony
-- Fast setup for line charts and other visualizations
-
 ## Installation
 
 Install from PyPI:
@@ -41,25 +34,9 @@ chart.add_data(df, x="month", y="forecast", linestyle="dotted")
 chart.render()
 ```
 
-## Project Structure
-
-```
-src/
-└── datavizlib/
-    ├── charts/     # chart implementations
-    ├── base/       # shared chart and layout logic
-    ├── features/   # reusable visualization helpers
-    └── utils/      # helper utilities
-
-snippets/           # example notebooks and demos
-LICENSE
-README.md
-pyproject.toml
-```
-
 ## Contributing
 
-Contributions are welcome. For local development, use editable install and run tests from `tests/`.
+Contributions are welcome.
 
 ## License
 
