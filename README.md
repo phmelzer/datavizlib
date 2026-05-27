@@ -1,61 +1,66 @@
 # 📊 datavizlib
 
-**An opinionated Python library for building clean, consistent, and storytelling-focused data visualizations on top of matplotlib.**
+Opinionated matplotlib-based Python tooling for building clean, consistent, presentation-ready charts.
 
-## Overview
+## Features
 
-`datavizlib` provides a structured way to create **clear, high-quality visualizations quickly**, especially in day-to-day business workflows.
+- Simple, reusable chart classes for business reporting
+- Storytelling-friendly defaults and layout structure
+- Built on top of `matplotlib` with minimal ceremony
+- Fast setup for line charts and other visualizations
 
-Built on top of matplotlib, datavizlib introduces a guided layer that enforces best practices for data visualization and storytelling — without sacrificing low-level control.
+## Installation
 
-It focuses on clarity, consistency, and speed, helping you move from raw plots to presentation-ready visuals quickly and reliably.
+Install from PyPI:
 
-## Usage
+```bash
+pip install datavizlib
+```
+
+Or install locally for development:
+
+```bash
+pip install -e .
+```
+
+## Quick Start
 
 ```python
-from datavizlib.line import LineChart
+from datavizlib import LineChart
 
 chart = LineChart(
-    title="Sales increased",
-    x_label="Year",
-    y_label="Sales"
+    title="Monthly revenue",
+    subtitle="Actual vs forecast",
+    x_label="Month",
+    y_label="Revenue"
 )
 
 chart.build()
-chart.add_data(df, x="year", y="sales")
-
+chart.add_data(df, x="month", y="revenue", linestyle="solid")
+chart.add_data(df, x="month", y="forecast", linestyle="dotted")
 chart.render()
 ```
 
-## Repository Structure
-
-The project is structured to separate core chart logic, reusable features, and practical examples:
+## Project Structure
 
 ```
-datavizlib/
-├── src/
-│   └── datavizlib/
-│       ├── base/        # core chart and layout logic
-│       ├── charts/      # chart types (e.g. LineChart)
-│       ├── features/    # reusable visualization features
-│       └── utils/       # helper functions (e.g. transforms, bbox)
-│
-├── snippets/            # example visualizations
-│
-├── README.md
+src/
+└── datavizlib/
+    ├── charts/     # chart implementations
+    ├── base/       # shared chart and layout logic
+    ├── features/   # reusable visualization helpers
+    └── utils/      # helper utilities
+
+snippets/           # example notebooks and demos
+LICENSE
+README.md
+pyproject.toml
 ```
 
-- `base/` contains the foundational chart structure (layout, styling)  
-- `charts/` defines chart types (e.g. line, bar)  
-- `features/` implements reusable best practices (e.g. trendlines, highlights)  
-- `snippets/` provides real-world examples and inspiration  
+## Contributing
 
-## Snippets
+Contributions are welcome. For local development, use editable install and run tests from `tests/`.
 
-The repository includes a collection of reusable visualization snippets located in the `snippets/` directory.
+## License
 
-These serve as:
-
-- reference implementations  
-- design inspiration  
-- practical examples for common use cases  
+`datavizlib` is released under the MIT License. See `LICENSE` for details.

@@ -1,14 +1,27 @@
 [project]
 name = "datavizlib"
 version = "0.1.0"
-description = "Data visualization and storytelling library"
+authors = [
+    {name = "Philipp Melzer", email = "philipp.melzer@icloud.com"}
+]
+description = "Opinionated matplotlib-based library for clean, presentation-ready charts and visual storytelling."
+readme = "README.md"
+requires-python = ">=3.8"
+keywords = ["data visualization", "matplotlib", "charting", "plotting"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent"
+]
 dependencies = [
-    "matplotlib",
-    "pandas"
+    "matplotlib>=3.8",
+    "pandas>=2.0"
 ]
 
+license = {file = "LICENSE"}
+
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -16,3 +29,6 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.urls]
+Repository = "https://github.com/phmelzer/datavizlib"
