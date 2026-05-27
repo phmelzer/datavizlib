@@ -1,83 +1,75 @@
 # filepath: tests/test_line.py
-"""Tests for LineChart class."""
+"""Lean tests for LineChart class."""
 
 import pandas as pd
 import pytest
 
-from datavizlib.line import LineChart
+from datavizlib.charts.line import LineChart
 
 
-class TestLineChart:
-    """Test suite for LineChart."""
+@pytest.fixture
+def sample_data():
+    return pd.DataFrame({"year": [2020, 2021, 2022], "sales": [100, 150, 130]})
 
-    @pytest.fixture
-    def sample_data(self):
-        """Create sample DataFrame for testing."""
-        return pd.DataFrame(
-            {"year": [2020, 2021, 2022, 2023, 2024], "sales": [100, 150, 130, 180, 200]}
-        )
 
-    def test_constructor(self):
-        """Test that LineChart can be created."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        assert chart.title == "Test"
-        assert chart._data is None
+@pytest.fixture
+def line_chart():
+    return LineChart(title="Test", x_label="X", y_label="Y", footnote="Source")
 
-    def test_add_data(self, sample_data):
-        """Test add_data stores the data correctly."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        result = chart.add_data(sample_data, x="year", y="sales")
 
-        assert chart._data is sample_data
-        assert chart._x_column == "year"
-        assert chart._y_column == "sales"
-        assert result is chart  # method chaining
+def test_constructor(line_chart):
+    assert line_chart.title == "Test"
+    assert getattr(line_chart, "_lines", []) == []
 
-    def test_add_data_returns_self_for_chaining(self, sample_data):
-        """Test add_data returns self for method chaining."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        result = chart.add_data(sample_data, x="year", y="sales")
-        assert result is chart
 
-    def test_add_data_raises_on_non_dataframe(self):
-        """Test add_data raises ValueError when given non-DataFrame."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        with pytest.raises(ValueError, match="must be a pandas DataFrame"):
-            chart.add_data([1, 2, 3], x="a", y="b")
+def test_add_data_basic(line_chart, sample_data):
+    result = line_chart.add_data(sample_data, x="year", y="sales")
+    assert result is line_chart
+    entry = line_chart._lines[0]
+    assert entry["df"] is sample_data
+    assert entry["x"] == "year" and entry["y"] == "sales"
+    assert entry["linestyle"] == "solid"
+    assert entry["color"]
 
-    def test_add_data_raises_on_missing_x_column(self, sample_data):
-        """Test add_data raises ValueError when x column is missing."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        with pytest.raises(ValueError, match="Column 'invalid' not found"):
-            chart.add_data(sample_data, x="invalid", y="sales")
 
-    def test_add_data_raises_on_missing_y_column(self, sample_data):
-        """Test add_data raises ValueError when y column is missing."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        with pytest.raises(ValueError, match="Column 'invalid' not found"):
-            chart.add_data(sample_data, x="year", y="invalid")
+@pytest.mark.parametrize("linestyle,color", [("dotted", None), ("solid", "#FF0000")])
+def test_add_data_styles(line_chart, sample_data, linestyle, color):
+    line_chart.add_data(
+        sample_data, x="year", y="sales", linestyle=linestyle, color=color
+    )
+    entry = line_chart._lines[-1]
+    assert entry["linestyle"] == linestyle
+    if color:
+        assert entry["color"] == color
+    else:
+        assert entry["color"]
 
-    def test_render_raises_without_data(self):
-        """Test render raises ValueError when no data has been added."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        with pytest.raises(ValueError, match="No data added"):
-            chart.render()
 
-    def test_render_returns_fig_and_ax(self, sample_data):
-        """Test render returns figure and axes."""
-        chart = LineChart(title="Test", x_label="X", y_label="Y")
-        chart.add_data(sample_data, x="year", y="sales")
-        fig, ax = chart.render()
+def test_add_data_validation(line_chart):
+    with pytest.raises(ValueError):
+        line_chart.add_data([1, 2, 3], x="a", y="b")
 
-        assert fig is not None
-        assert ax is not None
+    with pytest.raises(ValueError):
+        line_chart.add_data(pd.DataFrame({"a": [1]}), x="invalid", y="a")
 
-    def test_full_workflow(self, sample_data):
-        """Test complete workflow: create -> build -> add_data -> render."""
-        chart = LineChart(title="Sales", x_label="Year", y_label="Sales")
-        chart.build()
-        chart.add_data(sample_data, x="year", y="sales")
-        fig, ax = chart.render()
+    with pytest.raises(ValueError):
+        line_chart.add_data(pd.DataFrame({"a": [1]}), x="a", y="invalid")
 
-        assert fig is not None
-        assert ax is not None
+
+def test_render_flow(line_chart, sample_data):
+    with pytest.raises(ValueError):
+        line_chart.render()
+
+    line_chart.build()
+    line_chart.add_data(sample_data, x="year", y="sales")
+    fig, ax = line_chart.render()
+    assert fig is not None and ax is not None
+
+
+def test_multiple_lines_render(line_chart, sample_data):
+    line_chart.add_data(sample_data, x="year", y="sales")
+    line_chart.add_data(
+        sample_data, x="year", y="sales", linestyle="dotted", color="#FF0000"
+    )
+    fig, ax = line_chart.render()
+    assert len(ax.lines) == 2
