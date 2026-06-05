@@ -26,12 +26,9 @@ def test_optional_subtitle():
 def test_validation_errors():
     with pytest.raises(ValueError, match="title"):
         BaseChart(title="", x_label="X", y_label="Y", footnote="S")
-
-    with pytest.raises(ValueError, match="x_label"):
-        BaseChart(title="T", x_label="", y_label="Y", footnote="S")
-
-    with pytest.raises(ValueError, match="y_label"):
-        BaseChart(title="T", x_label="X", y_label="", footnote="S")
+    # x_label and y_label are optional for storytelling charts; no exception expected
+    BaseChart(title="T", x_label="", y_label="Y", footnote="S")
+    BaseChart(title="T", x_label="X", y_label="", footnote="S")
 
 
 def test_color_palette_and_helpers(base_chart):

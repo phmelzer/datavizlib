@@ -72,8 +72,6 @@ class BaseChart:
         """Ensure required elements are provided."""
         if not title:
             raise ValueError("title is required")
-        if not x_label or not y_label:
-            raise ValueError("x_label and y_label are required")
         if not footnote:
             raise ValueError("footnote is required")
 
@@ -90,11 +88,18 @@ class BaseChart:
         else:
             top_margin = 0.88  # Less space needed
 
+        # If no x_label is provided, reduce the bottom margin so footnote
+        # and the plot sit closer together.
+        if self.x_label and str(self.x_label).strip():
+            bottom_margin = 0.15
+        else:
+            bottom_margin = 0.10
+
         self.fig.subplots_adjust(
             left=0.0,
             right=1.0,
             top=top_margin,
-            bottom=0.15,
+            bottom=bottom_margin,
         )
 
     def _get_color_palette(self):
@@ -154,9 +159,11 @@ class BaseChart:
         # Force layout calculation
         self.fig.canvas.draw()
 
-        # Align labels to axis boundaries
-        self._align_y_label_to_tick()
-        self._align_x_label_to_tick()
+        # Align labels to axis boundaries only for labels that were drawn
+        if self.y_label and str(self.y_label).strip():
+            self._align_y_label_to_tick()
+        if self.x_label and str(self.x_label).strip():
+            self._align_x_label_to_tick()
 
         # Re-draw after label movement
         self.fig.canvas.draw()
@@ -185,25 +192,28 @@ class BaseChart:
 
         Labels are styled and positioned to be easy to locate and read quickly.
         """
-        self.ax.set_xlabel(
-            self.x_label.upper(),
-            rotation=0,
-            ha="left",
-            va="top",
-            fontsize=self.FONT_SIZES["axis_label"],
-            color=self.background_color,
-        )
-        self.ax.xaxis.label.set_color(self.background_color)
+        # Only draw axis labels when non-empty to avoid reserving layout space
+        if self.x_label and str(self.x_label).strip():
+            self.ax.set_xlabel(
+                self.x_label.upper(),
+                rotation=0,
+                ha="left",
+                va="top",
+                fontsize=self.FONT_SIZES["axis_label"],
+                color=self.background_color,
+            )
+            self.ax.xaxis.label.set_color(self.background_color)
 
-        self.ax.set_ylabel(
-            self.y_label.upper(),
-            rotation=90,
-            ha="left",
-            va="top",
-            fontsize=self.FONT_SIZES["axis_label"],
-            color=self.background_color,
-        )
-        self.ax.yaxis.label.set_color(self.background_color)
+        if self.y_label and str(self.y_label).strip():
+            self.ax.set_ylabel(
+                self.y_label.upper(),
+                rotation=90,
+                ha="left",
+                va="top",
+                fontsize=self.FONT_SIZES["axis_label"],
+                color=self.background_color,
+            )
+            self.ax.yaxis.label.set_color(self.background_color)
 
     def _align_y_label_to_tick(self):
         """
