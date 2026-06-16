@@ -9,6 +9,7 @@ and clarity.
 """
 
 import matplotlib.pyplot as plt
+from matplotlib.transforms import Bbox
 
 
 class BaseChart:
@@ -260,9 +261,47 @@ class BaseChart:
         self.ax.xaxis.set_label_coords(ref_x + shift, -0.10)
 
     def _get_ylabel_bbox(self):
-        """Get y-label bounding box in figure coordinates."""
+        """
+        Get the bounding box (figure coordinates) of the leftmost y-axis content.
+
+        When a y-label is present, this is the y-label itself. When it is
+        omitted (empty), there is no y-axis title to align to, so fall back to
+        the y tick labels (e.g. category names on a horizontal bar chart). This
+        lets titles/subtitles left-align to the leftmost visible axis content
+        regardless of whether a y-label was provided.
+        """
         renderer = self.fig.canvas.get_renderer()
-        bbox = self.ax.yaxis.label.get_window_extent(renderer=renderer)
+
+        if self.y_label and str(self.y_label).strip():
+            bbox = self.ax.yaxis.label.get_window_extent(renderer=renderer)
+        else:
+            # No y-label: align to the y tick labels (their text) instead of
+            # the empty, zero-width label that would otherwise sit at figure
+            # x=0. Using the label text — rather than the full axis tight bbox —
+            # anchors to the visible label edge, independent of tick-mark length.
+            tick_extents = [
+                t.get_window_extent(renderer=renderer)
+                for t in self.ax.get_yticklabels()
+                if t.get_text()
+            ]
+            if tick_extents:
+                bbox = Bbox.union(tick_extents)
+            else:
+                bbox = self.ax.yaxis.get_tightbbox(renderer=renderer)
+            if bbox is None:
+                # Y-axis not visible at all: fall back to the axes left edge,
+                # matching how _add_footnote anchors to the plot start.
+                x_display, _ = self.ax.transAxes.transform((0, 0))
+                x_fig, _ = self.fig.transFigure.inverted().transform((x_display, 0))
+                return {
+                    "x0": x_fig,
+                    "x1": x_fig,
+                    "y0": 0.0,
+                    "y1": 0.0,
+                    "width": 0.0,
+                    "height": 0.0,
+                }
+
         bbox_fig = bbox.transformed(self.fig.transFigure.inverted())
 
         return {
