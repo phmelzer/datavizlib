@@ -10,41 +10,38 @@
 
 ## Why it matters
 
-- We are generating ever larger amounts of data, and with it grows the desire to
-  make sense of it all.
+- We generate ever larger amounts of data, and with it grows the desire to make
+  sense of it all.
 - Visualization is what turns raw data into information that can actually drive
   better decisions.
-- For most audiences, the visualization is the **only** part of your analytical
-  work they ever see — so it carries a disproportionate amount of the weight.
-- An effective data visualization can be the difference between success and
-  failure when communicating your findings.
+- For most audiences, the visualization is the only part of the analytical work
+  they ever see, so it carries a disproportionate amount of the weight.
+- Effective data storytelling is a differentiating professional skill because it
+  is rarely taught formally and rarely handled well by tool defaults alone.
 
-## The skill gap
+## How to apply it
 
-- Almost no one is formally taught how to tell stories with numbers, and few
-  people feel naturally adept at it.
-- This makes data storytelling a genuine differentiator: building the skill
-  positions you for success in nearly any role.
-- As data volumes and the appetite for data-driven decisions grow, the skill
-  only becomes more valuable over time.
+- Treat communicating with data as a core part of analysis, not the final polish
+  after the analysis is done.
+- Start from the story the audience needs to understand, then use charts as the
+  delivery mechanism.
+- Learn the charting tool well enough that it does not limit what you can
+  express.
 
-## The tool is not the storyteller
+## Watch out for
 
-- Anyone can drop data into a graphing application and produce a chart — that's
-  the easy part.
-- Tool defaults and common practices tend to leave your data, and the story you
-  want to tell, sorely underdeveloped.
-- There **is** a story in your data, but the tool doesn't know what it is.
-  Finding and shaping that story is your job, not the software's.
+- A graphing tool can produce a chart, but it cannot decide the message.
+- Tool defaults are starting points, not finished communication.
+- A technically correct chart can still fail if the audience does not know what
+  decision or action it should support.
 
-## Practical takeaways
+## Library implications
 
-- Treat communicating with data as a core professional skill worth deliberate
-  practice — not an afterthought once the analysis is done.
-- Don't accept tool defaults as the finished product; they are a starting point
-  to be refined.
-- Learn your tool well enough that it never becomes the limiting factor in what
-  you can express.
+- `datavizlib` should make presentation-ready communication easier, not only raw
+  plotting.
+- Examples should show a clear message instead of merely rendering sample data.
+- Defaults should reduce avoidable cleanup so users can spend more attention on
+  the story.
 
 ## Key takeaway
 

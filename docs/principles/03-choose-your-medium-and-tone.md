@@ -7,10 +7,18 @@
 
 ---
 
-## The control–detail continuum
+## Why it matters
 
-The delivery method has implications for how much control you have over how the
-audience takes in the information, and how explicit the detail needs to be.
+- The delivery method determines how much control you have over how the audience
+  receives the message.
+- Live presentation gives more control because you can pace the story and respond
+  to questions.
+- Written documents, reports, and emails need more explicit detail because the
+  audience consumes them without you there.
+- Tone shapes design choices: a celebratory message should feel different from a
+  serious warning or urgent recommendation.
+
+## How to apply it
 
 - **Live presentation:** you are in full control. You determine what the audience
   sees and when; you can respond to cues to speed up, slow down, or go into more
@@ -20,19 +28,23 @@ audience takes in the information, and how explicit the detail needs to be.
   decides how they consume the information. The level of detail needed is
   typically higher, because you aren't there to read and respond to cues — the
   document must directly address more of the potential questions.
+- Decide the tone deliberately before finalizing visual choices.
+- Match the density, annotation, and explanation to the medium.
 
-**Ideal vs. reality:** ideally these would be entirely different products —
-sparse slides for a live talk (you're there to elaborate as needed) and denser
-documents when the audience is left to consume on their own. In reality, time
-and other constraints often force the *same* product to serve both. Be aware of
-the trade-off you're making.
+## Watch out for
 
-## Set the tone deliberately
+- One artifact often has to serve both live and written contexts. Be explicit
+  about the compromise instead of pretending the needs are identical.
+- Sparse presentation slides may fail as standalone documents.
+- Dense documents may overwhelm a live presentation.
 
-- Decide the tone you want your communication to set. Are you celebrating
-  success? Trying to light a fire to drive action? Is the topic lighthearted or
-  serious?
-- The tone you choose has direct implications for your design choices.
+## Library implications
+
+- Examples should distinguish presentation-style charts from report-style charts.
+- Chart defaults should be restrained enough to fit multiple tones, while options
+  should make emphasis and annotation straightforward.
+- Documentation can describe how titles, subtitles, annotations, and footnotes
+  change by medium.
 
 ## Key takeaway
 

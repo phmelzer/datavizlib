@@ -7,35 +7,39 @@
 
 ---
 
-## Know what you want them to know or do
+## Why it matters
 
-- You should always want your audience to know or do something. If there's no
-  desired outcome, reconsider why you're communicating at all.
+- Every communication should make clear what the audience should know or do next.
+- If there is no desired outcome, the communication may not need to exist yet.
+- A recommendation gives the audience something concrete to react to and moves
+  the conversation toward action.
 
-## Be the confident expert
+## How to apply it
 
-- A common false assumption is that the audience knows better than the presenter
-  and should decide whether and how to act on the information. This is wrong —
-  *you* are the subject matter expert. Be confident in what you recommend.
-- Even if you highlight or recommend the "wrong" thing, it prompts the right kind
-  of conversation: one focused on action.
+- Decide the specific action or understanding you want before designing the
+  chart.
+- Be willing to make a recommendation as the subject matter expert.
+- Suggest possible next steps so the audience is not starting from a blank slate.
+- Use action words as thought-starters: accept, agree, begin, believe, change,
+  collaborate, create, defend, differentiate, do, engage, establish, examine,
+  implement, influence, invest, learn, persuade, plan, recommend, remember,
+  respond, simplify, start, understand, validate.
 
-## Suggest next steps
+## Watch out for
 
-- Proposing possible next steps is a great way to get the conversation going. It
-  gives the audience something to react to rather than starting from a blank
-  slate.
+- Do not assume the audience should interpret the chart and decide the action on
+  their own.
+- Do not hide behind neutrality when the work supports a clear recommendation.
+- A recommendation can be revised through discussion; that is better than a chart
+  that leads nowhere.
 
-## Use action words as thought-starters
+## Library implications
 
-When framing what you want the audience to do, these verbs can help spark ideas:
-
-> accept · agree · begin · believe · change · collaborate · commence · create ·
-> defend · desire · differentiate · do · empathize · empower · encourage ·
-> engage · establish · examine · facilitate · familiarize · form · implement ·
-> include · influence · invest · invigorate · know · learn · like · persuade ·
-> plan · promote · pursue · recommend · receive · remember · report · respond ·
-> secure · support · simplify · start · try · understand · validate
+- Examples should model action-oriented titles and subtitles when appropriate.
+- Documentation should encourage users to state the intended audience action
+  before selecting chart details.
+- Future helper APIs could make callouts and recommendation annotations easy to
+  add.
 
 ## Key takeaway
 

@@ -8,55 +8,24 @@
 
 ---
 
-## Success starts before the visualization
+## Why it matters
 
-- Success in data visualization doesn't start with data visualization. Pay
-  attention and time to understanding the context and the need to communicate
-  *before* you build anything.
+- Success in data visualization does not start with data visualization. It starts
+  with understanding why communication is needed and who needs it.
+- Exploratory analysis and explanatory analysis have different purposes:
+  exploration helps you find what matters, while explanation helps the audience
+  understand the few findings they need.
+- Showing the audience every exploratory path makes them do work that should
+  already have been done by the analyst.
 
-## Exploratory vs. explanatory analysis
+## How to apply it
 
-- **Exploratory analysis** is what you do to understand the data and figure out
-  what might be noteworthy. It's like hunting for pearls in oysters — you may
-  have to open 100 oysters (test 100 hypotheses, or look at the data 100 ways)
-  to find perhaps two pearls.
-- **Explanatory analysis** is where you want to be when communicating to an
-  audience: you have a specific thing to explain and a specific story to tell —
-  usually about those two pearls.
-- **Common mistake:** showing the audience your exploratory work. Instead, take
-  the time to turn the data into information the audience can consume.
-  Concentrate on the pearls — only the information they need to know.
-
-## Know your audience
-
-A central part of context is being clear about *who* you are communicating to.
-
-- Have a good understanding of who your audience is. The more specific you can
-  be, the better positioned you are for successful communication.
-- Avoid general targets like "internal and external stakeholders" or "anyone."
-  Trying to communicate to too many people with disparate needs at once leaves
-  you unable to reach any one of them as effectively as you could with a focused
-  target.
-- Sometimes this means creating different communications for different
-  audiences.
-- Identifying the key decision maker is one good way to narrow the audience.
-
-## Consider your relationship and credibility
-
-- Think about the relationship you have with your audience and how you expect
-  them to perceive you.
-- Are you encountering each other for the first time through this communication,
-  or do you have an established relationship? Do they already trust you as an
-  expert, or do you need to work to establish credibility?
-- Understanding how they perceive you helps you identify common ground and
-  ensures your message is heard.
-
-## Tease out the full context
-
-Often the deliverable is requested by someone else, so you may not have all the
-context. The requester may hold context in their head that they assume is known
-or don't think to say out loud. Consult them, and use questions like these to
-surface it:
+- Define the audience as specifically as possible. Avoid broad targets like
+  "stakeholders" when different groups need different messages.
+- Identify the decision maker when that helps narrow the audience.
+- Consider the relationship with the audience: whether trust already exists,
+  whether credibility must be established, and what common ground is available.
+- Ask context questions before building:
 
 - What background information is relevant or essential?
 - Who is the audience or decision maker, and what do we know about them?
@@ -70,8 +39,22 @@ surface it:
 - If you had only a single sentence (or a moment) to tell the audience what they
   need to know, what would you say?
 
-Knowing the desired outcome *before* you start preparing is critical for
-structuring the communication well.
+## Watch out for
+
+- Do not show exploratory work just because it was useful to you. Communicate the
+  selected insights the audience needs.
+- Do not optimize for a generic audience unless the communication genuinely has
+  to serve one.
+- Do not start chart design before the communication outcome is clear.
+
+## Library implications
+
+- Examples should include realistic audience and message context, not just chart
+  mechanics.
+- Documentation should distinguish exploratory plotting from explanatory chart
+  construction.
+- Chart APIs should support explicit titles, subtitles, and labels because these
+  carry the explanatory context.
 
 ## Key takeaway
 

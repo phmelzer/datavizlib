@@ -8,24 +8,38 @@
 
 ---
 
-## Data comes after audience and message
+## Why it matters
 
-- Only after you've clearly articulated *who* your audience is and *what* you
-  need them to know or do should you ask: "What data is available that will help
-  make my point?"
-- Data becomes the supporting evidence of the story you build and tell — not the
-  starting point.
+- Data should support the story you build for a specific audience and desired
+  outcome.
+- Starting with data alone can lead to charts that are technically accurate but
+  not communicatively useful.
+- Ignoring data that complicates the story can make the communication misleading
+  and fragile.
 
-## Don't cherry-pick
+## How to apply it
 
-- It's tempting to assume that showing only the data that backs up your point —
-  and ignoring the rest — makes for a stronger case. It doesn't.
-- Beyond being misleading, painting a one-sided story is risky. A discerning
-  audience will poke holes in a story that doesn't hold up, or in data that
-  shows one aspect while ignoring the rest.
-- The right amount of context — and of supporting versus opposing data — varies
-  with the situation, the level of trust you have with your audience, and other
-  factors.
+- First articulate who the audience is and what they need to know or do.
+- Then ask what data will help make the point.
+- Include enough context for the audience to trust the story.
+- Address data that weakens or complicates the case when it is relevant to the
+  decision.
+
+## Watch out for
+
+- Do not cherry-pick only the data that supports the desired conclusion.
+- Do not confuse a one-sided story with a strong story.
+- The right balance of supporting and opposing evidence depends on the situation,
+  trust level, and risk of the decision.
+
+## Library implications
+
+- Examples should show data as evidence for a stated message, not as isolated
+  decoration.
+- Documentation should encourage context, caveats, and annotations when they help
+  the audience interpret the evidence responsibly.
+- Future examples can include uncertainty, comparison, or counter-evidence when
+  that makes the story more credible.
 
 ## Key takeaway
 
