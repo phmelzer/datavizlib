@@ -1,12 +1,12 @@
-# Chart or Component Title
+# Visual Form, Chart, or Component Title
 
 ## Scope
 
-Define the chart type or chart component this file covers.
+Define the visual form, chart type, or chart component this file covers.
 
 ## Use when
 
-- List situations where this chart or component choice fits.
+- List situations where this visual form, chart, or component choice fits.
 
 ## Avoid when
 

@@ -21,7 +21,7 @@ Summarize the source's main contribution in your own words.
 - Principle:
 - Pattern:
 - Checklist:
-- Chart guidance:
+- Chart and visual guidance:
 - Exercise reflection:
 
 ## Follow-up ideas

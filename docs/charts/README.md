@@ -1,17 +1,19 @@
-# Chart Guidance
+# Chart and Visual Guidance
 
-Chart guidance applies principles and patterns to specific chart types or chart
-components. It answers: **How should I design this specific thing?**
+Chart and visual guidance applies principles and patterns to specific visual
+forms, chart types, or chart components. It answers: **How should I design this
+specific thing?**
 
-Use chart guidance when the knowledge is best retrieved while building a bar
-chart, line chart, title, legend, axis, annotation, color palette, or similar
-specific surface.
+Use this category when the knowledge is best retrieved while choosing simple
+text, building a bar chart or line chart, designing a title, legend, axis,
+annotation, color palette, or working on a similar specific surface.
 
 ## Belongs Here
 
-- Bar chart guidance.
-- Line chart guidance.
-- Guidance for axes, legends, labels, annotations, titles, or color.
+- Chart types such as bar charts, line charts, slopegraphs, and waterfall charts.
+- Visual forms such as simple text, tables, and heatmaps.
+- Chart components such as secondary axes, legends, labels, annotations, titles,
+  or color.
 - Chart-specific defaults or API implications for `datavizlib`.
 
 ## Does Not Belong Here
@@ -23,7 +25,7 @@ specific surface.
 
 ## File Structure
 
-Every chart guidance file follows this structure:
+Every chart and visual guidance file follows this structure:
 
 1. Title
 2. Scope

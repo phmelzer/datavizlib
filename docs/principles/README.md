@@ -17,7 +17,7 @@ more durable than a single technique.
 
 - A specific reusable technique; use `docs/patterns/`.
 - A step-by-step work aid; use `docs/checklists/`.
-- Advice for one chart type or component; use `docs/charts/`.
+- Advice for one visual form, chart type, or component; use `docs/charts/`.
 - A source-only note; use `docs/resources/`.
 
 ## File Structure

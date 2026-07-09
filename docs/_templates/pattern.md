@@ -30,5 +30,5 @@ Describe the recurring visualization or communication problem.
 
 - Principle:
 - Checklist:
-- Chart guidance:
+- Chart and visual guidance:
 - Source:

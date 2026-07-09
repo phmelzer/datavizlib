@@ -29,5 +29,5 @@ State the lesson that should transfer to future chart work.
 - Principles:
 - Patterns:
 - Checklists:
-- Chart guidance:
+- Chart and visual guidance:
 - Sources:

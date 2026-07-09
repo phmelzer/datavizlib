@@ -18,5 +18,5 @@ Describe what must be true when the checklist is complete.
 
 - Principles:
 - Patterns:
-- Chart guidance:
+- Chart and visual guidance:
 - Sources:

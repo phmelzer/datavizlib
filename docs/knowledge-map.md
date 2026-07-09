@@ -15,13 +15,14 @@ These files are durable rules of judgment and belong in `docs/principles/`:
 - `04-let-the-data-support-the-story.md`
 - `05-plan-before-you-build.md`
 - `10-reduce-cognitive-load.md`
+- `50-choose-the-simplest-effective-visual.md`
 
 ## Patterns
 
-No standalone pattern files have been extracted yet.
+These files are reusable design moves and belong in `docs/patterns/`:
 
-This is intentional for now: patterns should be split only when a reusable move
-has enough detail to stand on its own.
+- `label-values-directly.md`
+- `order-categories-intentionally.md`
 
 Current candidates to split later:
 
@@ -31,34 +32,54 @@ Current candidates to split later:
 
 ## Checklists
 
-No standalone checklist files have been extracted yet.
+These files are workflow aids and belong in `docs/checklists/`:
 
-This is intentional for now: checklists should be created when a workflow moment
-is repeated enough to benefit from an operational aid.
+- `choosing-an-effective-visual.md`
 
 Current candidates to split later:
 
 - Pre-chart context checklist: audience, action, data, medium, tone, and message.
+- Visual review checklist: focus, first impression, observations, questions, and
+  whether the intended point is clear.
 - Pre-publish clutter checklist: labels, legends, gridlines, color, and emphasis.
 
-## Chart Guidance
+## Chart and Visual Guidance
 
-No standalone chart guidance files have been extracted yet.
+These files apply principles and patterns to visual forms, chart types, or chart
+components and belong in `docs/charts/`:
 
-This is intentional for now: chart guidance should be created when advice is
-specific enough to a chart type or component.
+- `3d-charts.md`
+- `area-graphs.md`
+- `bar-charts.md`
+- `heatmaps.md`
+- `line-charts.md`
+- `pie-and-donut-charts.md`
+- `scatterplots.md`
+- `secondary-axes.md`
+- `simple-text.md`
+- `slopegraphs.md`
+- `stacked-bar-charts.md`
+- `tables.md`
+- `waterfall-charts.md`
+
+Current classification notes:
+
+- `simple-text.md` and `tables.md` are visual-form guidance.
+- `secondary-axes.md` is chart-component guidance.
+- `3d-charts.md`, `area-graphs.md`, and `pie-and-donut-charts.md` are
+  avoid-or-use-with-care guidance.
 
 Current candidates to split later:
 
-- Line chart guidance for direct labels and emphasis.
-- Bar chart guidance for ordering, labeling, and action-oriented titles.
 - Component guidance for titles, subtitles, legends, annotations, axes, and color.
+- Guidance for uncertainty bands, confidence intervals, or forecast ranges.
 
 ## Resource Summaries
 
 These files preserve source context and belong in `docs/resources/`:
 
 - `articles/2010-09-viegas-wattenberg-design-and-redesign.md`
+- `books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
 
 ## Exercise Reflections
 

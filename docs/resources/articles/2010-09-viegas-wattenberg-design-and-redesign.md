@@ -20,7 +20,7 @@ To be summarized after review.
 - Principle:
 - Pattern:
 - Checklist:
-- Chart guidance:
+- Chart and visual guidance:
 - Exercise reflection:
 
 ## Follow-up ideas
