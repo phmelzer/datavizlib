@@ -1,32 +1,49 @@
 # Principle Title
 
-> One or two sentences that capture the principle in your own words.
+> Because **[reason]**, prefer **[approach]** within **[scope]**, while accounting
+> for **[limits]**.
 
-**Source:** *Source Title* by Author — chapter, section, article, or talk
+Express the principle in your own, natural wording while keeping all four
+elements identifiable.
 
 ---
 
-## Why it matters
+## Reason
 
-Explain the problem this principle solves and why it is durable beyond one chart
-or one project.
+Explain why the principle matters, the problem it addresses, and why it is
+durable beyond one chart or one project.
 
-## How to apply it
+## Approach
 
-- Add practical guidance.
-- Prefer decision-oriented bullets or short paragraphs.
-- Keep the advice broad enough to apply across charts.
+Describe what the principle asks decision-makers to favor. Keep the approach
+general enough to require context and judgment.
 
-## Watch out for
+## Scope
 
-- Note common mistakes.
-- Name trade-offs or situations where the principle needs nuance.
+Define the situations, decisions, or forms of data communication to which the
+principle applies.
+
+## Limits
+
+- Describe the principle's limits, trade-offs, and situations where it needs
+  nuance.
+- Note context that must be preserved or competing needs that must be balanced.
+
+## Examples of application
+
+- Add illustrative ways the principle can guide decisions in practice.
+- Keep the examples non-exhaustive and avoid turning them into mandatory steps.
 
 ## Library implications
 
-- Describe what this should mean for `datavizlib` defaults, APIs, examples, or
-  documentation.
+- Describe what `datavizlib` should optimize for based on this principle.
+- Explain how it should guide trade-offs, defaults, APIs, examples,
+  documentation, or reusable assets.
+- State which parts should remain human judgment rather than become automatic
+  behavior.
 
-## Key takeaway
+## Sources
 
-End with one compact, actionable summary.
+- [Resource summary](../resources/path-to-summary.md): *Source Title* by Author
+- Practical experience: Describe or link the supporting observation or lesson,
+  if applicable.

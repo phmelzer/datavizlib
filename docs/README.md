@@ -8,7 +8,7 @@ knowledge; split or merge them according to the categories below.
 
 | Category | Location | Retrieval question |
 | --- | --- | --- |
-| Principles | `docs/principles/` | What belief should guide my decision? |
+| Principles | `docs/principles/` | What should guide my judgment, and why? |
 | Patterns | `docs/patterns/` | What reusable move solves this design problem? |
 | Checklists | `docs/checklists/` | What should I remember while doing the work? |
 | Chart and visual guidance | `docs/charts/` | How should I apply this to a specific visual form, chart type, or chart component? |
@@ -19,8 +19,8 @@ knowledge; split or merge them according to the categories below.
 
 Use this decision path when converting raw notes:
 
-1. If the note changes how to judge visualization decisions, create or update a
-   principle.
+1. If the note provides durable guidance for judgment in data visualization or
+   storytelling, create or update a principle.
 2. If the note describes a reusable design move, create or update a pattern.
 3. If the note is procedural and useful during work, create or update a
    checklist.
@@ -38,7 +38,7 @@ existing file when the idea already has a home.
 
 Use these rules when a note could fit more than one category:
 
-- If it explains **why to think a certain way**, it is a principle.
+- If it guides **what approach to favor and why**, it is a principle.
 - If it explains **how to solve a recurring design problem**, it is a pattern.
 - If it explains **what to remember at a workflow moment**, it is a checklist.
 - If it explains **how to design a specific visual form, chart type, or
@@ -52,8 +52,8 @@ links to related categories instead of duplicating the same explanation.
 ## Naming Rules
 
 - Use lowercase kebab-case file names.
-- Number only principles, because their order communicates the conceptual
-   progression.
+- Name principles after the guidance they contain, for example
+   `reduce-cognitive-load.md`.
 - Name patterns after the design move, for example `direct-labeling.md`.
 - Name checklists after the workflow moment, for example
    `before-building-a-chart.md`.

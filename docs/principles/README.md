@@ -1,50 +1,62 @@
 # Principles
 
-Principles are durable rules of judgment. They answer: **What belief should
-guide my decision?**
+## What a Principle Is
 
-Use a principle when knowledge changes how visualization work should be framed,
-prioritized, or evaluated. A principle should be broader than one chart type and
-more durable than a single technique.
+> A principle guides judgment in data visualization and storytelling.
 
-## Belongs Here
+It captures what we believe makes communication with data effective and turns
+that belief into guidance for decisions. This guidance should remain useful
+across different charts, projects, and situations.
 
-- Communication beliefs that should shape every chart.
-- Decision rules for trade-offs such as clarity, context, tone, or action.
-- Ideas that should influence library defaults, examples, and API design.
+A principle tells us which approach to favor and why. It does not prescribe an
+exact technique, chart type, workflow step, or implementation. Applying it
+still requires context and judgment, especially when different principles or
+needs compete with one another.
 
-## Does Not Belong Here
+## Role in `datavizlib`
 
-- A specific reusable technique; use `docs/patterns/`.
-- A step-by-step work aid; use `docs/checklists/`.
-- Advice for one visual form, chart type, or component; use `docs/charts/`.
-- A source-only note; use `docs/resources/`.
+Within `datavizlib`, this guidance becomes stable design direction for the
+library.
 
-## File Structure
+Principles describe what the library should optimize for, but not exactly how
+that direction must be implemented. They guide decisions about trade-offs,
+defaults, APIs, examples, documentation, and reusable assets.
 
-Every principle follows this structure:
+When applying a principle requires human context and judgment, it should guide
+users and library design rather than be automated.
 
-1. Title
-2. Distilled principle quote
-3. Source
-4. Why it matters
-5. How to apply it
-6. Watch out for
-7. Library implications
-8. Key takeaway
+## How Principles Are Created
 
-Use `docs/_templates/principle.md` for new files.
+Principles are created by synthesizing knowledge from books, articles, podcasts,
+talks, courses, research, and practical experience.
 
-## Numbering
+An idea does not become a principle simply because it appears in a source. It
+must be examined in context and developed into guidance that remains useful
+beyond that context.
 
-Reserve ranges so related principles stay browsable:
+The resulting principle is expressed in our own words and linked to the sources
+and practical observations that support it.
 
-| Range | Topic |
-| --- | --- |
-| 00-09 | Storytelling and communication foundations |
-| 10-19 | Cognitive load and clutter |
-| 20-29 | Visual hierarchy and attention |
-| 30-39 | Color |
-| 40-49 | Text, titles, labels, and annotations |
-| 50-59 | Chart choice and chart-specific principles |
-| 60-69 | Presentation, medium, and delivery |
+One source may contribute to several principles, and one principle may draw on
+several sources and practical experience.
+
+Every principle must make four elements clear: its reason, the approach it
+favors, the scope in which it applies, and its limits.
+
+The following structure is used to formulate and test a principle:
+
+> Because **[reason]**, prefer **[approach]** within **[scope]**, while accounting
+> for **[limits]**.
+
+The final principle may use more natural wording, but all four elements must
+remain identifiable.
+
+Every principle must be formulated using the
+[principle template](../_templates/principle.md).
+
+Name each file after the principle it contains.
+
+- Use lowercase kebab-case.
+- Keep the name concise and aligned with the principle's title.
+- Name the file after the principle itself, not the source from which it was
+  created.
