@@ -34,20 +34,7 @@ Use this decision path when converting raw notes:
 One raw note may produce entries in multiple categories. Prefer updating an
 existing file when the idea already has a home.
 
-## Boundary Rules
-
-Use these rules when a note could fit more than one category:
-
-- If it guides **what approach to favor and why**, it is a principle.
-- If it explains **how to solve a recurring design problem**, it is a pattern.
-- If it explains **what to remember at a workflow moment**, it is a checklist.
-- If it explains **how to design a specific visual form, chart type, or
-   component**, it is chart and visual guidance.
-- If it explains **what a source said**, it is a resource summary.
-- If it explains **what practice taught you**, it is an exercise reflection.
-
-When in doubt, first store the idea where you expect to look for it later. Add
-links to related categories instead of duplicating the same explanation.
+<!-- The category distinctions are already clarified in the table above. -->
 
 ## Naming Rules
 
