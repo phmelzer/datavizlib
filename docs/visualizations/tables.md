@@ -42,7 +42,11 @@ audience needs to find specific values rather than perceive a visual pattern.
 ## Related knowledge
 
 - Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/10-reduce-cognitive-load.md`
-- Patterns:
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Sources: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
+  `docs/principles/10-reduce-cognitive-load.md`,
+  `docs/principles/11-use-perception-to-create-order.md`
+- Patterns: `docs/patterns/group-related-elements-visually.md`,
+  `docs/patterns/remove-redundant-structure.md`
+- Checklists: `docs/checklists/choosing-an-effective-visual.md`,
+  `docs/checklists/reviewing-for-clutter.md`
+- Sources: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`,
+  `docs/resources/books/storytelling-with-data-chapter-03-clutter-is-your-enemy.md`

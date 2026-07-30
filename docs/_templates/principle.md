@@ -2,8 +2,7 @@
 
 > Because **[reason]**, prefer **[approach]** when **[applicability]**.
 
-Express the principle in your own, natural wording while keeping all three
-elements identifiable.
+Use this structure to formulate principles consistently.
 
 ---
 
