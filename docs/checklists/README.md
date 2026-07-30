@@ -1,33 +1,51 @@
 # Checklists
 
-Checklists are operational memory. They answer: **What should I remember while
-doing the work?**
+## What a Checklist Is
 
-Use a checklist when the knowledge is procedural, repeatable, and useful at a
-specific moment in the workflow.
+> A checklist turns relevant knowledge into a concise set of conditions to
+> verify or actions to complete for one decision or review at a specific
+> workflow moment.
 
-## Belongs Here
+## Role in `datavizlib`
 
-- Questions to ask before building a chart.
-- Publishing checks before sharing a chart.
-- Review steps for labels, color, clutter, and accessibility.
-- Presentation preparation steps.
+Within `datavizlib`, checklists are user-facing workflow aids. They help users
+apply visualization and storytelling knowledge while planning, creating, and
+reviewing data communication.
 
-## Does Not Belong Here
+Checklists do not prescribe library behavior or directly guide source-code
+development.
 
-- Conceptual explanation; use `docs/principles/`.
-- A reusable visual technique; use `docs/patterns/`.
-- Detailed chart-type guidance; use `docs/charts/`.
-- Source notes; use `docs/resources/`.
+## Creating Checklists
 
-## File Structure
+Create a checklist when recurring work is prone to omissions or when relevant
+knowledge must be applied consistently at one workflow moment. Include only
+critical checks that are easy to forget.
 
-Every checklist follows this structure:
+Write each item as one concise condition or required action. Order items to
+follow the work when useful. Keep explanations in supporting guidance and link
+to it only when a check needs clarification.
 
-1. Title
-2. When to use it
-3. Checklist
-4. Completion standard
-5. Related knowledge
+## Checklist Structure
 
-Use `docs/_templates/checklist.md` for new files.
+Each file contains:
+
+- **Title:** Name the decision or review.
+- **Use when:** Describe when the checklist should be used and the decision or
+  review it supports.
+- **Checklist:** List concise conditions to verify or actions to complete.
+
+Check an item only when its condition is satisfied or its required action is
+complete. A checklist is complete when all applicable items are checked. Leave
+unresolved items unchecked.
+
+Use the [checklist template](../_templates/checklist.md) for new files.
+
+## Naming
+
+Name each checklist after the decision or review it supports.
+
+- Use a concise, action-oriented title.
+- Use lowercase kebab-case for the filename.
+- Keep the title and filename aligned.
+
+Examples include `clarifying-communication-context.md`.

@@ -10,7 +10,7 @@ knowledge; split or merge them according to the categories below.
 | --- | --- | --- |
 | Principles | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
 | Patterns | `docs/patterns/` | What reusable move solves this design problem? |
-| Checklists | `docs/checklists/` | What should I remember while doing the work? |
+| Checklists | `docs/checklists/` | What must I check at this workflow moment? |
 | Visualizations | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
 | Resource summaries | `docs/resources/` | What did this source contribute, and where did ideas come from? |
 | Exercise reflections | `learning/` | What did I learn by practicing? |
@@ -22,8 +22,8 @@ Use this decision path when converting raw notes:
 1. If the note provides durable guidance for judgment in data visualization or
    storytelling, create or update a principle.
 2. If the note describes a reusable design move, create or update a pattern.
-3. If the note is procedural and useful during work, create or update a
-   checklist.
+3. If the note defines a finite set of checks for a specific workflow moment,
+   create or update a checklist.
 4. If the note applies to a complete form of data communication, create or
    update visualization guidance.
 5. If the note mainly preserves what a source said, create or update a resource
@@ -41,7 +41,8 @@ Use these rules when a note could fit more than one category:
 - If it guides **what approach to favor, why, and under what conditions**, it is
    a principle.
 - If it explains **how to solve a recurring design problem**, it is a pattern.
-- If it explains **what to remember at a workflow moment**, it is a checklist.
+- If it explains **what to check at a specific workflow moment**, it is a
+   checklist.
 - If it explains **how to choose or design a complete form of data
    communication**, it is visualization guidance.
 - If it explains **what a source said**, it is a resource summary.

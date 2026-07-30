@@ -1,22 +1,13 @@
 # Checklist Title
 
-## When to use it
+## Use when
 
-Describe the workflow moment where this checklist should be used.
+Describe when the checklist should be used and the decision or review it supports.
 
 ## Checklist
 
-- [ ] First check.
-- [ ] Second check.
-- [ ] Third check.
+Only check an item when its condition is satisfied or its required action is
+complete.
 
-## Completion standard
-
-Describe what must be true when the checklist is complete.
-
-## Related knowledge
-
-- Principles:
-- Patterns:
-- Chart and visual guidance:
-- Sources:
+- [ ] Add one concise condition to verify or action to complete.
+- [ ] Add one concise condition to verify or action to complete.
