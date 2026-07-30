@@ -1,94 +1,53 @@
 # Documentation Knowledge System
 
-This docs section stores visualization knowledge by how it should be retrieved
-later, not only by where it came from. Raw notes can contain several kinds of
-knowledge; split or merge them according to the categories below.
+## Purpose
 
-## Categories
+The knowledge system turns source material, research, and practical experience
+into reusable visualization and storytelling guidance organized by the
+decisions it supports.
+
+This makes durable judgment, reusable design moves, workflow checks, and
+visualization-specific guidance easier to find, distinguish, and reuse. Where
+relevant, the system also connects that knowledge to documentation, examples,
+and design decisions in `datavizlib` while preserving context and attribution.
+
+This README routes each idea to the appropriate knowledge type. Each category
+README defines how that type is created and structured.
+
+## Knowledge Types
 
 | Category | Location | Retrieval question |
 | --- | --- | --- |
-| Principles | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
-| Patterns | `docs/patterns/` | What reusable move solves this design problem? |
-| Checklists | `docs/checklists/` | What must I check at this workflow moment? |
-| Visualizations | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
-| Exercise reflections | `learning/` | What did I learn by practicing? |
+| [Principles](principles/README.md) | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
+| [Patterns](patterns/README.md) | `docs/patterns/` | What reusable move solves this design problem? |
+| [Checklists](checklists/README.md) | `docs/checklists/` | What must I check at this workflow moment? |
+| [Visualizations](visualizations/README.md) | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
 
-## Routing Raw Notes
+## Routing Knowledge
 
-Use this decision path when converting raw notes:
+Route each idea using the retrieval questions above. One note may produce
+entries in multiple knowledge types.
 
-1. If the note provides durable guidance for judgment in data visualization or
-   storytelling, create or update a principle.
-2. If the note describes a reusable design move, create or update a pattern.
-3. If the note defines a finite set of checks for a specific workflow moment,
-   create or update a checklist.
-4. If the note applies to a complete form of data communication, create or
-   update visualization guidance.
-5. If the note comes from applying an idea in practice, store it as an exercise
-   reflection under `learning/`.
+## Organizing Knowledge
 
-One raw note may produce entries in multiple categories. Prefer updating an
-existing file when the idea already has a home.
-
-## Boundary Rules
-
-Use these rules when a note could fit more than one category:
-
-- If it guides **what approach to favor, why, and under what conditions**, it is
-   a principle.
-- If it explains **how to solve a recurring design problem**, it is a pattern.
-- If it explains **what to check at a specific workflow moment**, it is a
-   checklist.
-- If it explains **how to choose or design a complete form of data
-   communication**, it is visualization guidance.
-- If it explains **what practice taught you**, it is an exercise reflection.
-
-When in doubt, first store the idea where you expect to look for it later. Add
-links to related categories instead of duplicating the same explanation.
-
-## Naming Rules
-
-- Use lowercase kebab-case file names.
-- Name principles after the guidance they contain, for example
-   `reduce-cognitive-load.md`.
-- Name patterns after the design move, for example `direct-labeling.md`.
-- Name checklists after the workflow moment, for example
-   `before-building-a-chart.md`.
-- Name visualization guidance after the form of data communication, for example
-   `simple-text.md`, `tables.md`, or `line-charts.md`.
-
-## Splitting Rules
-
-- Split a raw note when it contains ideas with different retrieval purposes.
+- Split a note when it contains ideas with different retrieval purposes.
 - Merge into an existing file when the new note strengthens an existing idea.
 - Do not create a new file for a tiny fragment unless it is clearly reusable.
 - Prefer one strong file with links over several thin files that repeat each
-   other.
-
-## Shared Rules
-
-- Paraphrase source material in original wording; do not copy long passages.
-- Keep each file focused on one retrievable idea, technique, checklist, chart
-  area, source, or exercise.
+  other.
+- Paraphrase source material in your own words; do not copy long passages.
+- Keep each file focused on one retrievable principle, pattern, checklist,
+  or visualization.
 - Use source attribution when an idea comes from a book, article, talk, or
   course.
-- Link related categories so knowledge can be retrieved from more than one
-  angle.
-- Capture implications for `datavizlib` when knowledge provides concrete,
-  stable direction for code, defaults, documentation, examples, or workflows.
+- Link related knowledge where it supports a specific point instead of
+  duplicating the explanation.
 
 ## Templates
 
-Start new files from the templates in `docs/_templates/`:
+Use the category README together with its template:
 
-- `principle.md`
-- `pattern.md`
-- `checklist.md`
-- `visualization.md`
-- `exercise-reflection.md`
-
-## Current Assignments
-
-Use `knowledge-map.md` to see how existing files are currently assigned and
-which ideas are candidates to split into additional categories later.
+- [Principle template](_templates/principle.md)
+- [Pattern template](_templates/pattern.md)
+- [Checklist template](_templates/checklist.md)
+- [Visualization template](_templates/visualization.md)

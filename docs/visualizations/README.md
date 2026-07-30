@@ -9,6 +9,10 @@ A complete form can serve as the primary way data is communicated. Axes,
 legends, titles, and annotations are components of those forms and do not
 belong here independently.
 
+Component guidance is outside the current scope. `secondary-axes.md` remains
+temporarily in this folder until component knowledge has a suitable category;
+do not add further component-specific files here.
+
 Each file helps readers decide when to use a form and how to design it
 effectively across datasets, projects, and implementations.
 

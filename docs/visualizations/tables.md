@@ -42,7 +42,7 @@ audience needs to find specific values rather than perceive a visual pattern.
 ## Related knowledge
 
 - Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/10-reduce-cognitive-load.md`,
+  `docs/principles/reduce-cognitive-load.md`,
   `docs/principles/11-use-perception-to-create-order.md`
 - Patterns: `docs/patterns/group-related-elements-visually.md`,
   `docs/patterns/remove-redundant-structure.md`
