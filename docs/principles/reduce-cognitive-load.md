@@ -1,9 +1,8 @@
 # Reduce Cognitive Load
 
 > Because audience attention is limited, prefer removing or de-emphasizing
-> elements that do not support the intended message within data visualizations
-> and stories, while accounting for the context needed for correct
-> interpretation.
+> elements that do not support the intended message in data visualizations and
+> stories, provided the context needed for correct interpretation remains.
 
 ---
 
@@ -26,46 +25,32 @@ Use the audience's limited attention for information that supports the intended
 message. Remove or soften elements that do not help the audience understand it,
 then use emphasis deliberately to show where attention belongs.
 
-## Scope
+## Applicability
 
-- Apply this principle when creating or evaluating data visualizations and data
-  stories, regardless of chart type or medium.
-- Use it to judge whether content, visual elements, and styling help the audience
-  understand the intended message.
+Apply this principle when creating or evaluating data visualizations and data
+stories, regardless of chart type or medium. Use it to judge whether content,
+visual elements, and styling help the audience understand the intended message.
 
-## Limits
-
-- Do not remove context that the audience needs to interpret the chart correctly.
-- Do not make the chart visually empty if emphasis, labels, or annotations are
-  needed to carry the message.
-- Do not optimize a numerical ratio mechanically. What matters is the audience's
-  ability and willingness to understand the communication.
+- Its goal is not visual reduction for its own sake.
+- Preserve the context needed for correct interpretation, as well as any
+  emphasis, labels, or annotations needed to carry the message.
+- Do not optimize a numerical ratio mechanically. What matters is the
+  audience's ability and willingness to understand the communication.
 - A clean chart still needs a clear takeaway.
 
-## Examples of application
+## Illustrations
 
-- Remove visual elements that do not add informative value.
-- Consider whether each element adds enough information value to justify its
-  presence.
-- Use the signal-to-noise or data-ink ratio as a prompt: strengthen the signal
-  and reduce noise that does not improve understanding.
-- Use color intentionally and sparingly.
-- De-emphasize supporting elements such as gridlines and axes.
-- Reduce competing focal points.
-- Prefer direct labeling over detached legends when it improves readability.
-- Use whitespace to organize information.
-- Emphasize data over decoration.
+- Adding a direct label can reduce cognitive load even though it adds another
+  element, because it may remove the harder task of matching data to a legend.
 
-## Library implications
+## Implications for `datavizlib`
 
-- Defaults should keep non-data elements restrained.
-- Chart classes should make direct labels, annotations, and emphasis easy to add.
-- Examples should demonstrate removing clutter as part of the communication
-  process, not as cosmetic cleanup.
-- Documentation should compare default visuals with revised versions that reduce
-  perceived cognitive load.
-- Do not remove elements automatically when their value depends on the audience,
-  message, or context.
+`datavizlib` should favor restrained defaults and make visual hierarchy,
+de-emphasis, direct labeling, and annotation easy to control.
+
+It should support informed judgment rather than automatically remove elements
+whose value depends on the audience, message, or context. Documentation and
+examples should make these trade-offs visible.
 
 ## Sources
 

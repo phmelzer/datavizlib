@@ -1,49 +1,34 @@
 # Principle Title
 
-> Because **[reason]**, prefer **[approach]** within **[scope]**, while accounting
-> for **[limits]**.
+> Because **[reason]**, prefer **[approach]** when **[applicability]**.
 
-Express the principle in your own, natural wording while keeping all four
+Express the principle in your own, natural wording while keeping all three
 elements identifiable.
 
 ---
 
 ## Reason
 
-Explain why the principle matters, the problem it addresses, and why it is
-durable beyond one chart or one project.
+Explain why the principle matters and why it is durable beyond one project.
 
 ## Approach
 
-Describe what the principle asks decision-makers to favor. Keep the approach
-general enough to require context and judgment.
+Describe what the principle asks decision-makers to favor.
 
-## Scope
+## Applicability
 
-Define the situations, decisions, or forms of data communication to which the
-principle applies.
+Describe where the principle is useful and what conditions qualify its use.
 
-## Limits
+## Illustrations
 
-- Describe the principle's limits, trade-offs, and situations where it needs
-  nuance.
-- Note context that must be preserved or competing needs that must be balanced.
+Optional. Delete this section when it adds no insight. Show one or more
+contextual judgments rather than a procedure or list of actions.
 
-## Examples of application
+## Implications for `datavizlib`
 
-- Add illustrative ways the principle can guide decisions in practice.
-- Keep the examples non-exhaustive and avoid turning them into mandatory steps.
-
-## Library implications
-
-- Describe what `datavizlib` should optimize for based on this principle.
-- Explain how it should guide trade-offs, defaults, APIs, examples,
-  documentation, or reusable assets.
-- State which parts should remain human judgment rather than become automatic
-  behavior.
+State what `datavizlib` should enable or optimize for and which decisions must
+remain contextual.
 
 ## Sources
 
 - [Resource summary](../resources/path-to-summary.md): *Source Title* by Author
-- Practical experience: Describe or link the supporting observation or lesson,
-  if applicable.
