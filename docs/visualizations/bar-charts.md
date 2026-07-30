@@ -53,7 +53,7 @@ and examples should explain the trade-offs behind these choices.
 
 ## Sources
 
-- [*Storytelling with Data*, Chapter 2: "Choosing an Effective Visual"](../resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md)
-  by Cole Nussbaumer Knaflic
-- [*Storytelling with Data*, Chapter 3: "Clutter Is Your Enemy!"](../resources/books/storytelling-with-data-chapter-03-clutter-is-your-enemy.md)
-  by Cole Nussbaumer Knaflic
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 3:
+  "Clutter Is Your Enemy!"

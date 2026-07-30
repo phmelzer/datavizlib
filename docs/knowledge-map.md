@@ -12,41 +12,40 @@ These files are durable rules of judgment and belong in `docs/principles/`:
 - `01-start-with-context-not-the-chart.md`
 - `02-define-the-action-you-want.md`
 - `03-choose-your-medium-and-tone.md`
+
 - `04-let-the-data-support-the-story.md`
 - `05-plan-before-you-build.md`
 - `10-reduce-cognitive-load.md`
+- `11-use-perception-to-create-order.md`
 - `50-choose-the-simplest-effective-visual.md`
 
 ## Patterns
 
 These files are reusable design moves and belong in `docs/patterns/`:
 
+- `group-related-elements-visually.md`
 - `label-values-directly.md`
 - `order-categories-intentionally.md`
+- `remove-redundant-structure.md`
 
 Current candidates to split later:
 
 - Direct labeling instead of detached legends.
-- De-emphasizing non-essential chart elements.
 - Using annotations or callouts to make recommendations explicit.
 
 ## Checklists
 
 These files are workflow aids and belong in `docs/checklists/`:
 
+- `clarifying-communication-context.md`
 - `choosing-an-effective-visual.md`
+- `reviewing-audience-interpretation.md`
+- `reviewing-for-clutter.md`
 
-Current candidates to split later:
+## Visualizations
 
-- Pre-chart context checklist: audience, action, data, medium, tone, and message.
-- Visual review checklist: focus, first impression, observations, questions, and
-  whether the intended point is clear.
-- Pre-publish clutter checklist: labels, legends, gridlines, color, and emphasis.
-
-## Chart and Visual Guidance
-
-These files apply principles and patterns to visual forms, chart types, or chart
-components and belong in `docs/charts/`:
+These files apply principles and patterns to complete forms of data communication
+and belong in `docs/visualizations/`:
 
 - `3d-charts.md`
 - `area-graphs.md`
@@ -55,7 +54,6 @@ components and belong in `docs/charts/`:
 - `line-charts.md`
 - `pie-and-donut-charts.md`
 - `scatterplots.md`
-- `secondary-axes.md`
 - `simple-text.md`
 - `slopegraphs.md`
 - `stacked-bar-charts.md`
@@ -65,21 +63,16 @@ components and belong in `docs/charts/`:
 Current classification notes:
 
 - `simple-text.md` and `tables.md` are visual-form guidance.
-- `secondary-axes.md` is chart-component guidance.
 - `3d-charts.md`, `area-graphs.md`, and `pie-and-donut-charts.md` are
   avoid-or-use-with-care guidance.
 
-Current candidates to split later:
+Pending taxonomy decisions:
 
-- Component guidance for titles, subtitles, legends, annotations, axes, and color.
-- Guidance for uncertainty bands, confidence intervals, or forecast ranges.
-
-## Resource Summaries
-
-These files preserve source context and belong in `docs/resources/`:
-
-- `articles/2010-09-viegas-wattenberg-design-and-redesign.md`
-- `books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
+- `secondary-axes.md` remains in its current location until chart-component
+  knowledge is assigned to a suitable category.
+- Determine where guidance for titles, subtitles, legends, annotations, axes,
+  color, uncertainty bands, confidence intervals, and forecast ranges belongs
+  before adding more component-specific files.
 
 ## Exercise Reflections
 

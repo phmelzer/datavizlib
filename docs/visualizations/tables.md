@@ -48,5 +48,5 @@ audience needs to find specific values rather than perceive a visual pattern.
   `docs/patterns/remove-redundant-structure.md`
 - Checklists: `docs/checklists/choosing-an-effective-visual.md`,
   `docs/checklists/reviewing-for-clutter.md`
-- Sources: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`,
-  `docs/resources/books/storytelling-with-data-chapter-03-clutter-is-your-enemy.md`
+- Sources: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual"; Chapter 3: "Clutter Is Your Enemy!"

@@ -18,8 +18,8 @@ applied across multiple charts or examples.
 
 - The deeper belief behind the technique; use `docs/principles/`.
 - A checklist of steps; use `docs/checklists/`.
-- Advice limited to one chart type; use `docs/charts/`.
-- Notes about a source; use `docs/resources/`.
+- Advice limited to one visualization form; use `docs/visualizations/`.
+- Notes that only restate a source; extract reusable knowledge instead.
 
 ## File Structure
 

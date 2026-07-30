@@ -42,6 +42,7 @@ Direct labels reduce that lookup work.
 - Principle: `docs/principles/50-choose-the-simplest-effective-visual.md`,
   `docs/principles/10-reduce-cognitive-load.md`
 - Checklist: `docs/checklists/choosing-an-effective-visual.md`
-- Chart and visual guidance: `docs/charts/bar-charts.md`,
-  `docs/charts/line-charts.md`
-- Source: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
+- Visualizations: `docs/visualizations/bar-charts.md`,
+  `docs/visualizations/line-charts.md`
+- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."

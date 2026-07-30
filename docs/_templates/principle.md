@@ -31,4 +31,4 @@ workflows, including which decisions must remain contextual.
 
 ## Sources
 
-- [Resource summary](../resources/path-to-summary.md): *Source Title* by Author
+- Author, *Source Title* (Year), relevant chapter or section.

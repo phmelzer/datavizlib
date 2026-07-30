@@ -42,4 +42,5 @@ using line slope to show direction and relative change.
 - Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`
 - Patterns:
 - Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Sources: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
+- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."

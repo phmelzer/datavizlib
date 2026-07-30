@@ -28,5 +28,5 @@ making the intended signal appear easier and more worthwhile to process.
 
 ## Sources
 
-- [*Storytelling with Data*, Chapter 3: "Clutter Is Your Enemy!"](../resources/books/storytelling-with-data-chapter-03-clutter-is-your-enemy.md)
-  by Cole Nussbaumer Knaflic
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 3:
+  "Clutter Is Your Enemy!"

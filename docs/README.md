@@ -12,7 +12,6 @@ knowledge; split or merge them according to the categories below.
 | Patterns | `docs/patterns/` | What reusable move solves this design problem? |
 | Checklists | `docs/checklists/` | What must I check at this workflow moment? |
 | Visualizations | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
-| Resource summaries | `docs/resources/` | What did this source contribute, and where did ideas come from? |
 | Exercise reflections | `learning/` | What did I learn by practicing? |
 
 ## Routing Raw Notes
@@ -26,9 +25,7 @@ Use this decision path when converting raw notes:
    create or update a checklist.
 4. If the note applies to a complete form of data communication, create or
    update visualization guidance.
-5. If the note mainly preserves what a source said, create or update a resource
-   summary.
-6. If the note comes from applying an idea in practice, store it as an exercise
+5. If the note comes from applying an idea in practice, store it as an exercise
    reflection under `learning/`.
 
 One raw note may produce entries in multiple categories. Prefer updating an
@@ -45,7 +42,6 @@ Use these rules when a note could fit more than one category:
    checklist.
 - If it explains **how to choose or design a complete form of data
    communication**, it is visualization guidance.
-- If it explains **what a source said**, it is a resource summary.
 - If it explains **what practice taught you**, it is an exercise reflection.
 
 When in doubt, first store the idea where you expect to look for it later. Add
@@ -61,15 +57,11 @@ links to related categories instead of duplicating the same explanation.
    `before-building-a-chart.md`.
 - Name visualization guidance after the form of data communication, for example
    `simple-text.md`, `tables.md`, or `line-charts.md`.
-- Name resource summaries with date, author, and title when useful for sorting,
-   for example `2010-09-viegas-wattenberg-design-and-redesign.md`.
 
 ## Splitting Rules
 
 - Split a raw note when it contains ideas with different retrieval purposes.
 - Merge into an existing file when the new note strengthens an existing idea.
-- Keep a resource summary even after extracting principles or patterns, so the
-   source context is not lost.
 - Do not create a new file for a tiny fragment unless it is clearly reusable.
 - Prefer one strong file with links over several thin files that repeat each
    other.
@@ -94,7 +86,6 @@ Start new files from the templates in `docs/_templates/`:
 - `pattern.md`
 - `checklist.md`
 - `visualization.md`
-- `resource-summary.md`
 - `exercise-reflection.md`
 
 ## Current Assignments

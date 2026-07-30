@@ -53,4 +53,5 @@ that make up each total.
   `docs/principles/10-reduce-cognitive-load.md`
 - Patterns: `docs/patterns/order-categories-intentionally.md`
 - Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Sources: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
+- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."

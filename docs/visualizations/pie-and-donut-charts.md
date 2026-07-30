@@ -45,4 +45,5 @@ through arc lengths. Both are difficult to read precisely.
   `docs/principles/10-reduce-cognitive-load.md`
 - Patterns:
 - Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Sources: `docs/resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md`
+- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."

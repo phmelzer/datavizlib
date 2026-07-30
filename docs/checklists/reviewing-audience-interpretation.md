@@ -26,5 +26,5 @@ visualization and repeat the review with a representative reviewer.
 
 ## Sources
 
-- [*Storytelling with Data*, Chapter 2: "Choosing an Effective Visual"](../resources/books/storytelling-with-data-chapter-02-choosing-an-effective-visual.md)
-  by Cole Nussbaumer Knaflic
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."
