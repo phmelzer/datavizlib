@@ -25,10 +25,17 @@ defaults, APIs, examples, documentation, and reusable assets.
 When applying a principle requires human context and judgment, it should guide
 users and library design rather than be automated.
 
-Each principle translates this guidance into stable, project-specific design
-direction: what the library should enable or optimize for, and which decisions
-must remain contextual. These implications should not become an implementation
-plan, feature backlog, or list of speculative APIs.
+Implications for `datavizlib` are optional because a principle can provide
+valuable guidance for human judgment, including decisions made before code is
+written, without yielding concrete project-specific direction. Requiring the
+section in those cases would encourage authors to restate the principle or
+invent speculative requirements.
+
+When a principle does lead to concrete, stable direction for `datavizlib`,
+capture what the library should enable or optimize for and which decisions must
+remain contextual. This direction may concern code, defaults, documentation,
+examples, or workflows, but should not become an implementation plan or feature
+backlog.
 
 ## How Principles Are Created
 
@@ -60,7 +67,7 @@ and the conditions, trade-offs, or competing needs that qualify its use.
 The final principle may use more natural wording, but all three elements must
 remain identifiable.
 
-Every principle file uses the following structure:
+Principle files use the following structure:
 
 - **Title and formulation:** Name the principle and express its reason,
   approach, and applicability in a concise statement.
@@ -71,9 +78,9 @@ Every principle file uses the following structure:
   favored choice, reasoning, and relevant qualifications clear. Keep
   illustrations selective and non-exhaustive, and do not turn them into
   procedures or lists of required actions.
-- **Implications for `datavizlib`:** Translate the principle into the
-  project-specific design direction described above. This section is required,
-  but it is not a defining element of the principle.
+- **Implications for `datavizlib` (optional):** Include this section when the
+  principle yields concrete, stable project-specific direction as described
+  above. It is not a defining element of the principle.
 - **Sources:** Identify the sources and practical observations that support the
   principle. This section is required.
 

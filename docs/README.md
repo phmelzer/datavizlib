@@ -8,7 +8,7 @@ knowledge; split or merge them according to the categories below.
 
 | Category | Location | Retrieval question |
 | --- | --- | --- |
-| Principles | `docs/principles/` | What should guide my judgment, and why? |
+| Principles | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
 | Patterns | `docs/patterns/` | What reusable move solves this design problem? |
 | Checklists | `docs/checklists/` | What should I remember while doing the work? |
 | Chart and visual guidance | `docs/charts/` | How should I apply this to a specific visual form, chart type, or chart component? |
@@ -38,7 +38,8 @@ existing file when the idea already has a home.
 
 Use these rules when a note could fit more than one category:
 
-- If it guides **what approach to favor and why**, it is a principle.
+- If it guides **what approach to favor, why, and under what conditions**, it is
+   a principle.
 - If it explains **how to solve a recurring design problem**, it is a pattern.
 - If it explains **what to remember at a workflow moment**, it is a checklist.
 - If it explains **how to design a specific visual form, chart type, or
@@ -81,8 +82,8 @@ links to related categories instead of duplicating the same explanation.
   course.
 - Link related categories so knowledge can be retrieved from more than one
   angle.
-- Capture implications for `datavizlib` when a note should influence defaults,
-  APIs, examples, or documentation.
+- Capture implications for `datavizlib` when knowledge provides concrete,
+  stable direction for code, defaults, documentation, examples, or workflows.
 
 ## Templates
 

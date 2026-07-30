@@ -26,8 +26,9 @@ contextual judgments rather than a procedure or list of actions.
 
 ## Implications for `datavizlib`
 
-State what `datavizlib` should enable or optimize for and which decisions must
-remain contextual.
+Optional. Delete this section when it would only restate the principle. State
+the concrete, stable direction for code, defaults, documentation, examples, or
+workflows, including which decisions must remain contextual.
 
 ## Sources
 
