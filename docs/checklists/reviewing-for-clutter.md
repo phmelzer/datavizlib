@@ -1,5 +1,8 @@
 # Reviewing for Clutter
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Use when
 
 Use this checklist after the visual contains the necessary data and message, and

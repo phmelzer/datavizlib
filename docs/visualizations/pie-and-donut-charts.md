@@ -1,5 +1,8 @@
 # Pie and Donut Charts
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Pie charts encode values through angles and areas. Donut charts encode values

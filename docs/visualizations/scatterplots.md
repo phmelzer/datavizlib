@@ -1,5 +1,8 @@
 # Scatterplots
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Scatterplots show the relationship between two quantitative measures by encoding

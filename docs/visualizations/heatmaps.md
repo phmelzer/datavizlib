@@ -1,5 +1,8 @@
 # Heatmaps
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Heatmaps combine table-like detail with color cues that show relative magnitude.

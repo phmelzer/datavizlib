@@ -1,5 +1,8 @@
 # Reviewing Audience Interpretation
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Use when
 
 Use this checklist after a visualization communicates its intended message and

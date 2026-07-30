@@ -1,5 +1,8 @@
 # Slopegraphs
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Slopegraphs compare categories between two points in time or two conditions,

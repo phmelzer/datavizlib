@@ -1,5 +1,8 @@
 # Tables
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Tables communicate detailed values through reading. They are useful when the

@@ -1,5 +1,8 @@
 # Waterfall Charts
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Waterfall charts show how a starting value changes through increases and

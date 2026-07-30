@@ -1,5 +1,8 @@
 # Secondary Axes
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Secondary axes add another vertical scale, often on the right side of a chart, so

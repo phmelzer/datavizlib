@@ -1,5 +1,8 @@
 # Start with Context, Not the Chart
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > Effective data communication begins long before you open a charting tool.
 > First understand the context — who you're talking to and what they need —
 > then move from *exploring* the data to *explaining* it.

@@ -1,5 +1,8 @@
 # Simple Text
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Simple text covers cases where one or two numbers should be communicated

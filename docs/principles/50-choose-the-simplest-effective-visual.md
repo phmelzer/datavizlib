@@ -1,5 +1,8 @@
 # Choose the Simplest Effective Visual
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > Use a graph only when it helps the audience interpret the numbers. When text
 > or a table communicates more directly, choose that instead.
 

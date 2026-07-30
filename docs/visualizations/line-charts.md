@@ -1,5 +1,8 @@
 # Line Charts
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Line charts show continuous data, most often over time, by connecting ordered

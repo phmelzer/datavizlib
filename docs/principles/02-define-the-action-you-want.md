@@ -1,5 +1,8 @@
 # Always Give Your Audience an Action
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > Every communication should make clear what you want your audience to know or
 > do. You're the expert — make a recommendation.
 

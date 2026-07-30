@@ -1,5 +1,8 @@
 # Area Graphs
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Area graphs encode values through two-dimensional space. This can make them

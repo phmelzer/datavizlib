@@ -1,5 +1,8 @@
 # Match the Medium and Set the Tone
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > How you deliver determines how much control you have and how much detail you
 > must make explicit. Tone shapes your design choices.
 

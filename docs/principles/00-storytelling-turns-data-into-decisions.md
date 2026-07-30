@@ -1,5 +1,8 @@
 # Storytelling Turns Data into Decisions
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > Data only creates value once it has been turned into a clear story. The tool
 > won't do that for you — communicating with data is a deliberate skill you have
 > to build.

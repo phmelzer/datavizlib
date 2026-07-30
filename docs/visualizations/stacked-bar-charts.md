@@ -1,5 +1,8 @@
 # Stacked Bar Charts
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 Stacked bar charts show totals across categories while also showing the pieces

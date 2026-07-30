@@ -1,5 +1,8 @@
 # Choosing an Effective Visual
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Use when
 
 Use this checklist after clarifying the communication goal and before choosing

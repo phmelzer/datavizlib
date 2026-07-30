@@ -1,5 +1,8 @@
 # Plan Before You Build
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > Distill your message to a single sentence and storyboard it on paper *before*
 > you open presentation software. Planning up front saves iterations later.
 

@@ -1,5 +1,8 @@
 # Use Perception to Create Order
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > People automatically group visual elements and complete implied structures.
 > Design with those tendencies so the audience can see order without processing
 > unnecessary decoration.

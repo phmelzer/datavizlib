@@ -1,5 +1,8 @@
 # Let Data Support the Story — All of It
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 > Data is supporting evidence for the story you build. Choose it only after you
 > know your audience and your message — and don't hide the data that complicates
 > it.

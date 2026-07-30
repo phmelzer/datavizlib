@@ -1,5 +1,8 @@
 # 3D Charts
 
+> **Work in progress:** This file has not yet been reviewed against the current
+> template.
+
 ## Scope
 
 3D charts add depth or perspective to otherwise two-dimensional data displays.
