@@ -10,21 +10,32 @@ Describe the recurring visualization or communication problem.
 
 ## How to apply it
 
-- Describe the concrete design move.
+- Describe the concrete technique.
 - Include enough detail to use it without rereading the source.
 
 ## Example situations
 
 - Name charts, reports, or communication contexts where this pattern fits.
 
-## Watch out for
+## Limits and failure modes
 
-- Note trade-offs, limits, and cases where the pattern may fail.
+- Write each entry as: when [condition], this technique [fails how]. [Do this
+  instead].
+- Give a threshold, count, or observable signal wherever one exists.
+- Drop any entry that stays true when you swap in a different pattern. That
+  knowledge belongs in the principle, not here.
+- Two sharp failure modes are worth more than five cautious ones.
 
 ## Library implications
 
-- Describe helper methods, defaults, examples, or docs that could support this
-  pattern.
+- Name a concrete artefact: a class, method, parameter, default, example, or
+  documentation page.
+- Delete any implication that restates the principle's. Rely on the link in
+  *Related knowledge* instead, so the two cannot drift apart.
+- If the technique needs an affordance that pulls against a principle-derived
+  default, record it here. Name the default, the principle behind it, and the
+  condition under which this technique overrides it.
+- "None" is a valid answer. Not every technique needs library support.
 
 ## Related knowledge
 
