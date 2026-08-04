@@ -6,7 +6,7 @@ The knowledge system turns source material, research, and practical experience
 into reusable visualization and storytelling guidance organized by the
 decisions it supports.
 
-This makes durable judgment, reusable design moves, workflow checks, and
+This makes durable judgment, reusable techniques, workflow checks, and
 visualization-specific guidance easier to find, distinguish, and reuse. Where
 relevant, the system also connects that knowledge to documentation, examples,
 and design decisions in `datavizlib` while preserving context and attribution.
@@ -19,7 +19,7 @@ README defines how that type is created and structured.
 | Category | Location | Retrieval question |
 | --- | --- | --- |
 | [Principles](principles/README.md) | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
-| [Patterns](patterns/README.md) | `docs/patterns/` | What reusable move solves this design problem? |
+| [Patterns](patterns/README.md) | `docs/patterns/` | What reusable technique solves this design problem? |
 | [Checklists](checklists/README.md) | `docs/checklists/` | What must I check at this workflow moment? |
 | [Visualizations](visualizations/README.md) | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
 

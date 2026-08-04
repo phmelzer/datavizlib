@@ -1,7 +1,7 @@
 # Patterns
 
 Patterns are reusable solutions to recurring visualization problems. They
-answer: **What move can I reuse here?**
+answer: **What technique can I reuse here?**
 
 Use a pattern when the knowledge describes a practical technique that can be
 applied across multiple charts or examples.
@@ -30,7 +30,7 @@ Every pattern follows this structure:
 3. When to use it
 4. How to apply it
 5. Example situations
-6. Watch out for
+6. Limits and failure modes
 7. Library implications
 8. Related knowledge
 
