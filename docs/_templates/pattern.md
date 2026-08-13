@@ -1,19 +1,21 @@
 # Pattern Title
 
-## Problem it solves
+> For an **[outcome/goal]**, perform **[action]** because **[rationale]**.
+
+## Reason
 
 Describe the recurring visualization or communication problem.
 
-## When to use it
+## Applicability
 
 - List the situations where this pattern is helpful.
 
-## How to apply it
+## Approach
 
 - Describe the concrete technique.
 - Include enough detail to use it without rereading the source.
 
-## Example situations
+## Illustrations
 
 - Name charts, reports, or communication contexts where this pattern fits.
 
@@ -26,7 +28,7 @@ Describe the recurring visualization or communication problem.
   knowledge belongs in the principle, not here.
 - Two sharp failure modes are worth more than five cautious ones.
 
-## Library implications
+## Implications for `datavizlab`
 
 - Name a concrete artefact: a class, method, parameter, default, example, or
   documentation page.
