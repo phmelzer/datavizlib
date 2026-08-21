@@ -42,7 +42,7 @@ Heatmaps combine table-like detail with color cues that show relative magnitude.
 
 - Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
   `docs/principles/reduce-cognitive-load.md`
-- Patterns:
+- Techniques:
 - Checklists: `docs/checklists/choosing-an-effective-visual.md`
 - Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."
