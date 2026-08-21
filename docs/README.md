@@ -19,7 +19,7 @@ README defines how that type is created and structured.
 | Category | Location | Retrieval question |
 | --- | --- | --- |
 | [Principles](principles/README.md) | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
-| [Patterns](patterns/README.md) | `docs/patterns/` | What reusable technique solves this design problem? |
+| [Techniques](techniques/README.md) | `docs/techniques/` | What technique can I reuse here? |
 | [Checklists](checklists/README.md) | `docs/checklists/` | What must I check at this workflow moment? |
 | [Visualizations](visualizations/README.md) | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
 
@@ -36,7 +36,7 @@ entries in multiple knowledge types.
 - Prefer one strong file with links over several thin files that repeat each
   other.
 - Paraphrase source material in your own words; do not copy long passages.
-- Keep each file focused on one retrievable principle, pattern, checklist,
+- Keep each file focused on one retrievable principle, technique, checklist,
   or visualization.
 - Use source attribution when an idea comes from a book, article, talk, or
   course.
@@ -48,6 +48,6 @@ entries in multiple knowledge types.
 Use the category README together with its template:
 
 - [Principle template](_templates/principle.md)
-- [Pattern template](_templates/pattern.md)
+- [Technique template](_templates/technique.md)
 - [Checklist template](_templates/checklist.md)
 - [Visualization template](_templates/visualization.md)

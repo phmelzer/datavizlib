@@ -48,7 +48,7 @@ points with a line.
 
 - Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
   `docs/principles/11-use-perception-to-create-order.md`
-- Patterns: `docs/patterns/group-related-elements-visually.md`
+- Techniques: `docs/techniques/group-related-elements-visually.md`
 - Checklists: `docs/checklists/choosing-an-effective-visual.md`,
   `docs/checklists/reviewing-for-clutter.md`
 - Sources: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
