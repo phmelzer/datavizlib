@@ -25,11 +25,11 @@ defaults, APIs, examples, documentation, and reusable assets.
 When applying a principle requires human context and judgment, it should guide
 users and library design rather than be automated.
 
-Implications for `datavizlib` are optional because a principle can provide
-valuable guidance for human judgment, including decisions made before code is
-written, without yielding concrete project-specific direction. Requiring the
-section in those cases would encourage authors to restate the principle or
-invent speculative requirements.
+Every principle retains an implications section so the result of considering
+project-specific direction is explicit. When a principle provides valuable
+guidance for human judgment without yielding concrete direction for
+`datavizlib`, state that no concrete implications have been identified rather
+than restating the principle or inventing speculative requirements.
 
 When a principle does lead to concrete, stable direction for `datavizlib`,
 capture what the library should enable or optimize for and which decisions must
@@ -78,9 +78,9 @@ Principle files use the following structure:
   favored choice, reasoning, and relevant qualifications clear. Keep
   illustrations selective and non-exhaustive, and do not turn them into
   procedures or lists of required actions.
-- **Implications for `datavizlib` (optional):** Include this section when the
-  principle yields concrete, stable project-specific direction as described
-  above. It is not a defining element of the principle.
+- **Implications for `datavizlib`:** State concrete, stable project-specific
+  direction as described above, or state that no concrete implications have
+  been identified. This section is not a defining element of the principle.
 - **Sources:** Identify the sources and practical observations that support the
   principle. This section is required.
 

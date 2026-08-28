@@ -25,9 +25,9 @@ contextual judgments rather than a procedure or list of actions.
 
 ## Implications for `datavizlib`
 
-Optional. Delete this section when it would only restate the principle. State
-the concrete, stable direction for code, defaults, documentation, examples, or
-workflows, including which decisions must remain contextual.
+State the concrete, stable direction for code, defaults, documentation,
+examples, or workflows, including which decisions must remain contextual. If
+none has been identified, write: No concrete implications for `datavizlib`.
 
 ## Sources
 
