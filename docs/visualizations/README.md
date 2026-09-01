@@ -52,9 +52,13 @@ Use this structure to describe the form consistently:
 Each file contains:
 
 - **Title and description:** Define the form using the structure above.
-- **Use when** and **Prefer another form when:** Describe its applicability,
-  alternatives, and trade-offs.
-- **Design guidance:** Explain choices specific to the form.
+- **Use when** and **Prefer another form when:** Describe its applicability and
+  limits. Focus on the relevant conditions rather than listing every possible
+  alternative. Name another form only when the comparison clarifies an
+  important decision boundary. Include conditions for choosing between variants
+  of the form.
+- **Design guidance:** Explain how to construct the selected form and variant.
+  Keep selection criteria in **Use when**.
 - **Implications for `datavizlib`:** Translate the guidance into stable library
   behavior by identifying defaults, configurable choices, contextual decisions,
   and documentation or example requirements.
