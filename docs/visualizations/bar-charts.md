@@ -78,6 +78,8 @@
 
 ## Implications for `datavizlib`
 
+- `datavizlib` should treat bar charts as a core supported visualization because
+  they are widely used for categorical comparisons.
 - Defining the data for a standard bar chart should require only the category
   and value fields; sensible layout defaults should handle the rest.
 - Changing orientation should automatically place category and value labels on
