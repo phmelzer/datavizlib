@@ -1,33 +1,30 @@
 # Visualizations
 
-## What Belongs in Visualizations
+## What a Visualization Is
 
-> The Visualizations category contains guidance for choosing and designing charts,
-> tables, and simple text as complete forms of data communication.
+> A visualization is a complete form of data communication that represents
+> underlying data through a simplified visual encoding or structure, making
+> selected aspects of the data easier for an audience to understand.
 
-A complete form can serve as the primary way data is communicated. Axes,
-legends, titles, and annotations are components of those forms and do not
-belong here independently.
+Being a complete form means that it can serve as the primary way data is
+communicated. This category covers charts, tables, and simple text because each
+can fulfill that role.
 
-Component guidance is outside the current scope. `secondary-axes.md` remains
-temporarily in this folder until component knowledge has a suitable category;
-do not add further component-specific files here.
-
-Each file helps readers decide when to use a form and how to design it
-effectively across datasets, projects, and implementations.
+A visualization is assembled from components and can be improved using
+techniques. Guidance belongs here when it concerns choosing or designing the
+complete form, including choices specific to that form. A design move that can
+be reused across different forms belongs in techniques.
 
 ## Role in `datavizlib`
 
-Visualization guidance connects communication knowledge to library behavior.
-Because each file covers a concrete form, it must state how `datavizlib` should
-support, document, or deliberately not implement that form.
+Visualization guidance defines how `datavizlib` should support a particular
+visualization.
 
-These implications may define defaults, configurable choices, contextual
-decisions, and documentation or example requirements. They should not become an
-implementation plan, and a form does not necessarily require a dedicated class
-or API.
+It identifies sensible defaults, configurable choices, decisions that must
+remain contextual, and useful documentation or examples. It may also conclude
+that a visualization should not be supported.
 
-## Creating Visualization Guidance
+## How Visualization Guidance Is Created
 
 Create visualization guidance by synthesizing relevant principles, research,
 source material, and practical experience for one form of data communication.
@@ -39,7 +36,7 @@ choices that depend on context, and identify the implications for `datavizlib`.
 Express the resulting guidance in our own words and cite the sources and
 practical observations that support it.
 
-## Visualization Guidance Structure
+## Visualization Structure
 
 Every visualization file must answer three questions:
 
