@@ -3,7 +3,8 @@
 > **[Form]** presents **[data or information]** through **[encoding or
 > structure]**.
 
-Use this structure to describe visualizations consistently.
+Use this structure as the default. Natural wording is acceptable when the form,
+what it presents, and how it represents it remain identifiable.
 
 ---
 
@@ -26,15 +27,20 @@ subsections when they make the guidance easier to navigate. Focus on choices
 specific to this form rather than repeating general guidance or selection
 criteria.
 
+## Illustrations
+
+Optional. Delete this section when it adds no insight. Show one or more concrete
+examples that demonstrate important selection or design judgments.
+
 ## Implications for `datavizlib`
 
 Translate the guidance into stable library behavior. Identify appropriate
 defaults, choices that must be configurable, and decisions that should remain
-contextual. Include relevant documentation or example requirements without
-turning this section into an implementation plan.
+contextual. Include relevant documentation or example requirements. Do not
+turn this section into an implementation plan or feature backlog.
 
 ## Sources
 
+Identify where the knowledge came from.
+
 - Author, *Source Title* (Year), relevant chapter or section.
-- Practical experience: Describe or link the supporting observation or lesson,
-  if applicable.
