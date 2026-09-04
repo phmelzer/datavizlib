@@ -7,19 +7,19 @@ section live in the [techniques README](../techniques/README.md).
 
 ---
 
-## Reason
+## Outcome and applicability
 
-Explain the recurring visualization or communication problem this technique
-addresses.
+Describe the outcome this technique supports, where it is useful, and what
+conditions qualify its use.
 
-## Approach
+## Action
 
 Describe the concrete action. Include enough detail to use it without
 rereading the source.
 
-## Applicability
+## Rationale
 
-Describe where the technique is useful and what conditions qualify its use.
+Explain why the action supports the stated outcome.
 
 ## Illustrations
 
@@ -30,13 +30,6 @@ or communication contexts where this technique fits.
 
 When **[condition]**, this technique **[fails how]**. **[Do this instead]**.
 
-## Implications for `datavizlib`
+## Sources
 
-Optional. Follow [Relation to `datavizlib`](../techniques/README.md#relation-to-datavizlib).
-
-## Related knowledge
-
-- Principle:
-- Checklist:
-- Visualizations:
-- Source:
+- Author, *Source Title* (Year), relevant chapter or section.

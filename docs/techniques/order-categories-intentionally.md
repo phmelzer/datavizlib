@@ -6,25 +6,25 @@
 
 ---
 
-## Reason
+## Outcome and applicability
 
-Default, alphabetical, or source-file order is rarely the order of the
-comparison. The audience then hunts for the important category and reconstructs
-the ranking that the chart should have shown.
+Use this technique when the data are categorical and order changes how quickly
+the comparison is understood. It applies across bar charts, stacked bars, and
+other categorical forms. Skip it when the audience's task is alphabetical
+lookup.
 
-## Approach
+## Action
 
 Keep a natural order when one exists, such as age bands or chronology. If none
 exists, choose the order that supports the intended reading: descending when
 the largest value matters most, ascending when the smallest does, and the
 leading position for the category the audience should meet first.
 
-## Applicability
+## Rationale
 
-Use this technique when the data are categorical and order changes how quickly
-the comparison is understood. It applies across bar charts, stacked bars, and
-other categorical forms. Skip it when the audience's task is alphabetical
-lookup.
+Default, alphabetical, or source-file order is rarely the order of the
+comparison. The audience then hunts for the important category and reconstructs
+the ranking that the chart should have shown.
 
 ## Illustrations
 
@@ -42,19 +42,7 @@ When a grouped chart is ordered for a secondary comparison, the primary
 comparison is slower to find. Order first for the comparison the audience
 should make first.
 
-## Implications for `datavizlib`
+## Sources
 
-Category order applies to more than one categorical form, so provide a utility
-that can reorder those visualizations. Do not put this only on `BarChart`, and
-do not fold it into `BaseChart`. Do not default to alphabetical order. Chart
-examples should set order explicitly rather than inherit an arbitrary sequence.
-
-## Related knowledge
-
-- Principle: `docs/principles/reduce-cognitive-load.md`,
-  `docs/principles/50-choose-the-simplest-effective-visual.md`
-- Checklist: `docs/checklists/choosing-an-effective-visual.md`
-- Visualizations: `docs/visualizations/bar-charts.md`,
-  `docs/visualizations/stacked-bar-charts.md`
-- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."
