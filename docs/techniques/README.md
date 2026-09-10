@@ -8,11 +8,8 @@
 A technique describes what to do, when it is useful, and why it works. It can
 be applied across multiple communication forms, contexts, or projects.
 
-Guidance that provides a durable basis for judgment is a principle rather than
-a technique. A checklist gathers conditions or required actions to verify at a
-particular workflow moment rather than explaining a reusable action. Guidance
-for choosing or designing one complete communication form is visualization
-guidance; a concrete action that can be reused across forms is a technique.
+See [Routing Knowledge](../README.md#routing-knowledge) when selecting a
+knowledge type.
 
 ## Role in `datavizlib`
 

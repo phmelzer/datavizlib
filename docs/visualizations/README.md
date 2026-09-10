@@ -10,10 +10,8 @@ Being a complete form means that it can serve as the primary way data is
 communicated. This category covers charts, tables, and simple text because each
 can fulfill that role.
 
-A visualization is assembled from components and can be improved using
-techniques. Visualization entries cover choosing or designing the complete
-form, including choices specific to that form. A concrete action that can be
-reused across different visualizations belongs in techniques.
+See [Routing Knowledge](../README.md#routing-knowledge) when selecting a
+knowledge type.
 
 ## Role in `datavizlib`
 

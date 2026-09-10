@@ -9,9 +9,11 @@ that belief into guidance for decisions. This guidance should remain useful
 across different visualizations, projects, and situations.
 
 A principle tells us which approach to favor, why, and under which conditions.
-It does not prescribe an exact technique, visualization, or workflow check.
 Applying it still requires context and judgment, especially when different
 principles or needs compete with one another.
+
+See [Routing Knowledge](../README.md#routing-knowledge) when selecting a
+knowledge type.
 
 ## Role in `datavizlib`
 

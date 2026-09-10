@@ -43,4 +43,4 @@ turn this section into an implementation plan or feature backlog.
 
 Identify where the knowledge came from.
 
-- Author, *Source Title* (Year), relevant chapter or section.
+- Author, *Source Title* (Year) and relevant chapter.
