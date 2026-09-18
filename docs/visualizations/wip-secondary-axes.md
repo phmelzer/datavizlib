@@ -5,18 +5,19 @@
 
 ## Scope
 
-Secondary axes add another vertical scale, often on the right side of a chart, so
-two differently scaled or differently measured series can share one x-axis.
+Secondary axes add another vertical scale, often on the right side of a chart,
+so two differently scaled or differently measured series can share one x-axis.
 
 ## Use when
 
 - Two series with different units must be shown against the same x-axis.
-- The relationship between the series is central and cannot be shown more clearly
-  another way.
+- The relationship between the series is central and cannot be shown more
+  clearly another way.
 
 ## Avoid when
 
-- The audience has to spend time figuring out which series belongs to which axis.
+- The audience has to spend time figuring out which series belongs to which
+  axis.
 - A secondary axis would imply a relationship that may not exist.
 - Separate vertically aligned charts would be easier to read.
 
@@ -24,8 +25,8 @@ two differently scaled or differently measured series can share one x-axis.
 
 - Avoid right-hand y-axes by default.
 - Prefer labeling the secondary-axis data directly when feasible.
-- Consider splitting the graph into vertically stacked charts that share the same
-  x-axis and keep both y-axes on the left.
+- Consider splitting the graph into vertically stacked charts that share the
+  same x-axis and keep both y-axes on the left.
 - Be careful when plotting two datasets against one axis because proximity can
   imply a relationship.
 
@@ -42,9 +43,10 @@ two differently scaled or differently measured series can share one x-axis.
 
 ## Related knowledge
 
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/reduce-cognitive-load.md`
+- Principles:
+  `docs/principles/choose-the-simplest-effective-communication-form.md`,
+  `docs/principles/wip-reduce-cognitive-load.md`
 - Techniques: `docs/techniques/label-values-directly.md`
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
+- Checklists: `docs/checklists/wip-choosing-an-effective-visual.md`
 - Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."

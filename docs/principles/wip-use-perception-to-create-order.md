@@ -26,8 +26,11 @@ weakest cue that makes the organization reliable, make simultaneous cues agree,
 and add explicit structure when perception alone would leave the relationship
 ambiguous.
 
-Concrete applications live in [Group Related Elements Visually](../techniques/group-related-elements-visually.md)
-and [Remove Redundant Structure](../techniques/remove-redundant-structure.md).
+Concrete applications live in [Group Related Elements Visually][grouping] and
+[Remove Redundant Structure][removing].
+
+[grouping]: ../techniques/wip-group-related-elements-visually.md
+[removing]: ../techniques/wip-remove-redundant-structure.md
 
 ## Applicability
 

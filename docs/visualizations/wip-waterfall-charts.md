@@ -12,8 +12,8 @@ decreases to reach an ending value.
 
 - The audience needs to see a starting point, incremental increases and
   decreases, and the resulting ending point.
-- A stacked bar contains pieces that should be pulled apart and examined one at a
-  time.
+- A stacked bar contains pieces that should be pulled apart and examined one at
+  a time.
 - The story depends on contribution to change rather than only final totals.
 
 ## Avoid when
@@ -44,8 +44,9 @@ decreases to reach an ending value.
 
 ## Related knowledge
 
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`
+- Principles:
+  `docs/principles/choose-the-simplest-effective-communication-form.md`
 - Techniques:
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
+- Checklists: `docs/checklists/wip-choosing-an-effective-visual.md`
 - Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."
