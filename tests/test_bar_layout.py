@@ -1,6 +1,6 @@
 """Bar spacing as numbers, independent of a Figure."""
 
-from datavizlib.bar_layout import grouped_bar_positions, stacked_bar_offsets
+from datavizlib.charts.bar import grouped_bar_positions, stacked_bar_offsets
 
 
 def test_grouped_two_series_two_categories():

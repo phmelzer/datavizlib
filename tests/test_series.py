@@ -43,8 +43,8 @@ def test_line_colour_is_frozen_at_add_data(df):
     chart.add_data(df, x="year", y="sales")
     chart.add_data(df, x="year", y="forecast")
 
-    assert chart.series[0].color == chart.color_palette[0]
-    assert chart.series[1].color == chart.color_palette[1]
+    assert chart.series[0].color == chart._stylist.color_palette[0]
+    assert chart.series[1].color == chart._stylist.color_palette[1]
 
     fig, ax = chart.show()
     assert ax.lines[0].get_color() == chart.series[0].color
@@ -63,8 +63,8 @@ def test_bar_colour_is_frozen_at_add_data(df):
     chart.add_data(bars, x="category", y="one")
     chart.add_data(bars, x="category", y="two")
 
-    assert chart.series[0].color == chart.color_palette[0]
-    assert chart.series[1].color == chart.color_palette[1]
+    assert chart.series[0].color == chart._stylist.color_palette[0]
+    assert chart.series[1].color == chart._stylist.color_palette[1]
 
     fig, ax = chart.show()
     assert ax.containers[0].patches[0].get_facecolor()[:3] == pytest.approx(

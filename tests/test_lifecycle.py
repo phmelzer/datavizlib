@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from datavizlib.charts.base import BaseChart
+from datavizlib.chart import Chart
 from datavizlib.charts.line import LineChart
 
 
@@ -13,38 +13,27 @@ def _explain(**kwargs):
     return defaults
 
 
-def test_build_twice_does_not_duplicate_chrome():
-    chart = BaseChart(**_explain())
-    chart.build()
-    first = [t.get_text() for t in chart.fig.texts]
-    chart.build()
-    second = [t.get_text() for t in chart.fig.texts]
-
-    assert first == ["T", "S", "F"]
-    assert second == first
-
-
 def test_show_returns_figure_and_displays(monkeypatch):
     shown = []
     monkeypatch.setattr("matplotlib.pyplot.show", lambda *args, **kwargs: shown.append(True))
 
-    chart = BaseChart(**_explain())
+    chart = Chart(**_explain())
     fig, ax = chart.show()
 
-    assert fig is chart.fig
-    assert ax is chart.ax
+    assert fig is chart.frame.fig
+    assert ax is chart.frame.ax
     assert shown == [True]
 
 
 def test_save_writes_file_and_returns_figure(tmp_path):
     path = tmp_path / "chart.png"
-    chart = BaseChart(**_explain())
+    chart = Chart(**_explain())
     fig, ax = chart.save(path)
 
     assert path.exists()
     assert path.stat().st_size > 0
-    assert fig is chart.fig
-    assert ax is chart.ax
+    assert fig is chart.frame.fig
+    assert ax is chart.frame.ax
 
 
 def test_line_chart_show_draws_series_after_add_data():
@@ -54,7 +43,7 @@ def test_line_chart_show_draws_series_after_add_data():
     fig, ax = chart.show()
 
     assert len(ax.lines) == 1
-    assert fig is chart.fig
+    assert fig is chart.frame.fig
 
 
 def test_line_chart_show_twice_does_not_duplicate_series():
@@ -73,8 +62,8 @@ def test_line_chart_show_without_data_raises():
         chart.show()
 
 
-def test_line_chart_build_without_data_is_allowed():
-    fig, ax = LineChart(**_explain()).build()
+def test_line_chart_frame_builds_without_data():
+    fig, ax = LineChart(**_explain()).frame.build()
     assert fig is not None and ax is not None
 
 

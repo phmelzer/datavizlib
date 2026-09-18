@@ -1,8 +1,8 @@
-from datavizlib.charts.base import BaseChart
-from datavizlib.series import Series, require_xy_columns, resolve_color
+from datavizlib.chart import Chart
+from datavizlib.charts.series import Series, require_xy_columns, resolve_color
 
 
-class LineChart(BaseChart):
+class LineChart(Chart):
     """Line chart implementation for visualizing time series or continuous data."""
 
     def add_data(
@@ -27,7 +27,7 @@ class LineChart(BaseChart):
             self for method chaining
         """
         require_xy_columns(df, x, y)
-        color = resolve_color(color, self.color_palette, len(self.series))
+        color = resolve_color(color, self._stylist.color_palette, len(self.series))
         self.series.append(
             Series(
                 df,
@@ -48,10 +48,11 @@ class LineChart(BaseChart):
         if not self.series:
             raise ValueError("No data added. Call add_data() first.")
 
+        ax = self.frame.ax
         has_labels = any(item.label for item in self.series)
 
         for item in self.series:
-            plotted = self.ax.plot(
+            plotted = ax.plot(
                 item.df[item.x],
                 item.df[item.y],
                 color=item.color,
@@ -66,7 +67,7 @@ class LineChart(BaseChart):
             self._mark_artists.extend(plotted)
 
         if has_labels:
-            self.ax.legend(loc="best", frameon=False)
+            ax.legend(loc="best", frameon=False)
 
     def label_ends(self, fmt="{:.0f}"):
         """Label the last value of each line. Applied when the Chart is drawn."""
@@ -90,10 +91,11 @@ class LineChart(BaseChart):
             self._draw_marked_points()
 
     def _draw_end_labels(self):
+        ax = self.frame.ax
         for item in self.series:
             x = item.df[item.x].iloc[-1]
             y = item.df[item.y].iloc[-1]
-            artist = self.ax.annotate(
+            artist = ax.annotate(
                 self._end_label_fmt.format(y),
                 xy=(x, y),
                 xytext=(6, 0),
@@ -105,6 +107,7 @@ class LineChart(BaseChart):
             self._mark_artists.append(artist)
 
     def _draw_marked_points(self):
+        ax = self.frame.ax
         for item in self.series:
             x_col = item.df[item.x]
             y_col = item.df[item.y]
@@ -118,7 +121,7 @@ class LineChart(BaseChart):
             if not xs:
                 continue
             color = item.color if isinstance(item.color, str) else None
-            collection = self.ax.scatter(
+            collection = ax.scatter(
                 xs, ys, s=40, zorder=3, clip_on=False, color=color
             )
             self._mark_artists.append(collection)

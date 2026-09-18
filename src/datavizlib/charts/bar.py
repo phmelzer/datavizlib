@@ -1,9 +1,49 @@
-from datavizlib.bar_layout import cap_group_width, grouped_bar_positions, stacked_bar_offsets
-from datavizlib.charts.base import BaseChart
-from datavizlib.series import Series, require_xy_columns, resolve_color
+from datavizlib.chart import Chart
+from datavizlib.charts.series import Series, require_xy_columns, resolve_color
 
 
-class BarChart(BaseChart):
+def cap_group_width(width=0.8):
+    """Total width of one category group, capped so groups do not overlap."""
+    return min(0.9, width)
+
+
+def grouped_bar_positions(n_categories, n_series, width=0.8, inner_gap=0.02):
+    """
+    Return (centers_per_series, bar_width, category_centers).
+
+    centers_per_series is a list of n_series lists, each n_categories long.
+    """
+    category_centers = list(range(n_categories))
+    group_width = cap_group_width(width)
+    gap = float(inner_gap) * group_width
+    total_gap = gap * max(0, n_series - 1)
+    if total_gap >= group_width:
+        gap = 0.0
+        total_gap = 0.0
+    bar_width = (group_width - total_gap) / n_series
+    base = [c - group_width / 2 + bar_width / 2 for c in category_centers]
+    centers = [
+        [b + idx * (bar_width + gap) for b in base] for idx in range(n_series)
+    ]
+    return centers, bar_width, category_centers
+
+
+def stacked_bar_offsets(series_values):
+    """
+    Return start offsets (bottom or left) for each series.
+
+    series_values is a list of series, each a list of category values.
+    """
+    n_categories = len(series_values[0]) if series_values else 0
+    running = [0] * n_categories
+    offsets = []
+    for values in series_values:
+        offsets.append(list(running))
+        running = [total + value for total, value in zip(running, values)]
+    return offsets
+
+
+class BarChart(Chart):
     """Bar chart implementation for grouped and categorical bar charts."""
 
     def __init__(
@@ -46,7 +86,9 @@ class BarChart(BaseChart):
             self for method chaining
         """
         require_xy_columns(df, x, y)
-        color = resolve_color(color, self.color_palette, len(self.series), n_rows=len(df))
+        color = resolve_color(
+            color, self._stylist.color_palette, len(self.series), n_rows=len(df)
+        )
         self.series.append(
             Series(df, x, y, color, label=label, alpha=alpha)
         )
@@ -99,6 +141,7 @@ class BarChart(BaseChart):
         if not self.series:
             raise ValueError("No data added. Call add_data() first.")
 
+        ax = self.frame.ax
         x_values = self._shared_categories()
         x = list(range(len(x_values)))
         values = [self._values_in_order(item, x_values) for item in self.series]
@@ -108,7 +151,7 @@ class BarChart(BaseChart):
             offsets = stacked_bar_offsets(values)
             if self.orientation == "vertical":
                 for item, y_data, bottom in zip(self.series, values, offsets):
-                    container = self.ax.bar(
+                    container = ax.bar(
                         x,
                         y_data,
                         bar_width,
@@ -116,11 +159,11 @@ class BarChart(BaseChart):
                         **self._bar_kwargs(item),
                     )
                     self._mark_artists.extend(container)
-                self.ax.set_xticks(x)
-                self.ax.set_xticklabels(x_values)
+                ax.set_xticks(x)
+                ax.set_xticklabels(x_values)
             else:
                 for item, x_data, left in zip(self.series, values, offsets):
-                    container = self.ax.barh(
+                    container = ax.barh(
                         x,
                         x_data,
                         bar_width,
@@ -128,8 +171,8 @@ class BarChart(BaseChart):
                         **self._bar_kwargs(item),
                     )
                     self._mark_artists.extend(container)
-                self.ax.set_yticks(x)
-                self.ax.set_yticklabels(x_values)
+                ax.set_yticks(x)
+                ax.set_yticklabels(x_values)
         else:
             centers, bar_width, _category_centers = grouped_bar_positions(
                 n_categories=len(x_values),
@@ -139,14 +182,14 @@ class BarChart(BaseChart):
             )
             for item, y_data, series_offsets in zip(self.series, values, centers):
                 if self.orientation == "vertical":
-                    container = self.ax.bar(
+                    container = ax.bar(
                         series_offsets,
                         y_data,
                         bar_width,
                         **self._bar_kwargs(item),
                     )
                 else:
-                    container = self.ax.barh(
+                    container = ax.barh(
                         series_offsets,
                         y_data,
                         bar_width,
@@ -155,28 +198,29 @@ class BarChart(BaseChart):
                 self._mark_artists.extend(container)
 
             if self.orientation == "vertical":
-                self.ax.set_xticks(x)
-                self.ax.set_xticklabels(x_values)
+                ax.set_xticks(x)
+                ax.set_xticklabels(x_values)
             else:
-                self.ax.set_yticks(x)
-                self.ax.set_yticklabels(x_values)
+                ax.set_yticks(x)
+                ax.set_yticklabels(x_values)
 
         if self.show_legend and any(item.label for item in self.series):
-            self.ax.legend(loc="best", frameon=False)
+            ax.legend(loc="best", frameon=False)
 
     def _apply_finish(self):
         super()._apply_finish()
         if self._value_label_fmt is None:
             return
+        ax = self.frame.ax
         fmt = self._value_label_fmt
-        for container in self.ax.containers:
+        for container in ax.containers:
             for patch in container:
                 height = patch.get_height()
                 width = patch.get_width()
                 x = patch.get_x()
                 y = patch.get_y()
                 if self.orientation == "vertical":
-                    text = self.ax.annotate(
+                    text = ax.annotate(
                         fmt.format(height),
                         xy=(x + width / 2, y + height),
                         xytext=(0, 4),
@@ -186,7 +230,7 @@ class BarChart(BaseChart):
                         clip_on=False,
                     )
                 else:
-                    text = self.ax.annotate(
+                    text = ax.annotate(
                         fmt.format(width),
                         xy=(x + width, y + height / 2),
                         xytext=(4, 0),

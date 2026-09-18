@@ -1,6 +1,6 @@
-"""Characterisation tests for BaseChart Frame layout."""
+"""Characterisation tests for Frame layout."""
 
-from datavizlib.charts.base import BaseChart
+from datavizlib.frame import Frame
 
 
 def _texts(fig):
@@ -16,7 +16,7 @@ def _axis_origin_x(fig, ax):
 def _frame(**kwargs):
     defaults = dict(title="T", subtitle="S", x_label="X", y_label="Y", footnote="F")
     defaults.update(kwargs)
-    return BaseChart(**defaults)
+    return Frame(**defaults)
 
 
 def test_title_and_subtitle_share_left_edge():
@@ -28,7 +28,7 @@ def test_title_and_subtitle_share_left_edge():
 
 def test_title_sits_higher_when_explore_look_omits_subtitle():
     with_sub, _ = _frame().build()
-    without, _ = BaseChart(title="T", footnote="F", look="explore").build()
+    without, _ = Frame(title="T", footnote="F", look="explore").build()
 
     assert _texts(with_sub)["T"].get_position()[1] == 0.91
     assert _texts(without)["T"].get_position()[1] == 0.94
@@ -44,34 +44,34 @@ def test_footnote_aligns_to_x_axis_start():
 
 
 def test_title_aligns_to_y_label_when_present():
-    chart = _frame()
-    fig, _ax = chart.build()
+    frame = _frame()
+    fig, _ax = frame.build()
     title_x = _texts(fig)["T"].get_position()[0]
 
-    assert title_x == chart._get_ylabel_bbox()["x0"]
+    assert title_x == frame._get_ylabel_bbox()["x0"]
 
 
 def test_title_aligns_to_y_tick_labels_when_y_label_omitted():
-    chart = _frame(y_label="")
-    fig, ax = chart.build()
+    frame = _frame(y_label="")
+    fig, ax = frame.build()
 
     assert ax.get_ylabel() == ""
     tick_texts = [t.get_text() for t in ax.get_yticklabels() if t.get_text()]
     assert tick_texts, "expected default numeric y ticks so the tick-label path runs"
 
     title_x = _texts(fig)["T"].get_position()[0]
-    assert title_x == chart._get_ylabel_bbox()["x0"]
+    assert title_x == frame._get_ylabel_bbox()["x0"]
     assert title_x != _axis_origin_x(fig, ax)
 
 
 def test_title_aligns_to_axes_left_when_y_ticks_and_label_are_absent():
-    chart = _frame(y_label="")
-    chart.ax.set_yticks([])
-    fig, ax = chart.build()
+    frame = _frame(y_label="")
+    frame.ax.set_yticks([])
+    fig, ax = frame.build()
 
     title_x = _texts(fig)["T"].get_position()[0]
     origin_x = _axis_origin_x(fig, ax)
-    bbox = chart._get_ylabel_bbox()
+    bbox = frame._get_ylabel_bbox()
 
     assert not [t.get_text() for t in ax.get_yticklabels() if t.get_text()]
     assert bbox["width"] == 0.0

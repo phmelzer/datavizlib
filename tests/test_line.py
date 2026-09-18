@@ -23,8 +23,8 @@ def line_chart():
 
 
 def test_constructor(line_chart):
-    assert line_chart.title == "Test"
-    assert line_chart.subtitle == "Context"
+    assert line_chart.frame.title == "Test"
+    assert line_chart.frame.subtitle == "Context"
 
 
 def test_add_data_returns_self(line_chart, sample_data):

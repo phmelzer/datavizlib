@@ -1,24 +1,22 @@
 """
-BaseChart - Base class for building consistent charts.
+Frame - chrome for a chart: title, subtitle, footnote, axis labels, and spines.
 
 A minimal, opinionated layer on top of matplotlib that helps create
 charts that are easy to read and quick to understand.
 
 It enforces a consistent layout and visual structure, focusing on alignment, hierarchy,
-and clarity.
+and clarity. Usable standalone, with no data or series lifecycle attached.
 """
 
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter, StrMethodFormatter
 from matplotlib.transforms import Bbox
 
+from datavizlib.stylist import Stylist
 from datavizlib.theme import THEMES_BY_LOOK
 
 
-class BaseChart:
-    """
-    Base chart class enforcing a clear and consistent layout for data visualizations.
-    """
+class Frame:
+    """Assembles the chrome-only Frame of a chart: title, subtitle, footnote, axis labels, spines."""
 
     def __init__(
         self,
@@ -29,9 +27,10 @@ class BaseChart:
         subtitle=None,
         *,
         look="explain",
+        stylist=None,
     ):
         """
-        Initialize chart with required elements.
+        Initialize the Frame with its chrome elements.
 
         Args:
             title (str)
@@ -40,6 +39,8 @@ class BaseChart:
             y_label (str, optional)
             footnote (str)
             look: "explain" (default) or "explore"
+            stylist (Stylist, optional): shared Stylist to apply. Defaults to
+                a new Stylist built from the Theme for `look`.
 
         Raises:
             ValueError: If required parameters for the Look are missing.
@@ -55,27 +56,12 @@ class BaseChart:
         self.y_label = y_label
         self.footnote = footnote
         self._look = look
-
-        self.theme = THEMES_BY_LOOK[look]
-        self.color_palette = list(self.theme.palette)
-        self.background_color = self.theme.axis_grey
-        self.black_color = self.theme.title_color
+        self.stylist = stylist if stylist is not None else Stylist(THEMES_BY_LOOK[look])
 
         self._configure_layout()
-        self.series = []
-        self._mark_artists = []
         self._title_artist = None
         self._subtitle_artist = None
         self._footnote_artist = None
-        self._x_lim = None
-        self._y_lim = None
-        self._x_format = None
-        self._y_format = None
-        self._clip_on = False
-        self._end_label_fmt = None
-        self._mark_at = None
-        self._category_order = None
-        self._value_label_fmt = None
 
     @property
     def look(self):
@@ -121,113 +107,6 @@ class BaseChart:
             bottom=bottom_margin,
         )
 
-    def _get_color_palette(self):
-        """Return the chart color palette."""
-        return self.color_palette
-
-    def _get_next_color(self, index=0):
-        """Return a color from the palette."""
-        return self.color_palette[index % len(self.color_palette)]
-
-    def add_data(self, df, **kwargs):
-        """
-        Add data to the chart.
-
-        This is a standard interface for all chart types. Subclasses must
-        override this method to implement their specific data handling logic.
-
-        Args:
-            df: pandas DataFrame containing the data
-            **kwargs: Chart-specific arguments (e.g., x, y for LineChart)
-
-        Returns:
-            self for method chaining
-
-        Raises:
-            NotImplementedError: Always (must be overridden by subclass)
-        """
-        raise NotImplementedError("Subclasses must implement add_data()")
-
-    def show(self):
-        """Draw the Chart, display it, and return (Figure, Axes)."""
-        self._render()
-        plt.show()
-        return self.fig, self.ax
-
-    def save(self, path, **kwargs):
-        """Draw the Chart, write it to path, and return (Figure, Axes)."""
-        self._render()
-        self.fig.savefig(path, **kwargs)
-        return self.fig, self.ax
-
-    def limit(self, x=None, y=None):
-        """Set axis limits as (min, max) pairs. Applied when the Chart is drawn."""
-        if x is not None:
-            self._x_lim = tuple(x)
-        if y is not None:
-            self._y_lim = tuple(y)
-        return self
-
-    def format_numbers(self, x=None, y=None):
-        """Format tick labels, e.g. '{:,.0f}'. Applied when the Chart is drawn."""
-        if x is not None:
-            self._x_format = x
-        if y is not None:
-            self._y_format = y
-        return self
-
-    def order_categories(self, categories):
-        """Draw categories in this order. Applied when the Chart is drawn."""
-        self._category_order = list(categories)
-        return self
-
-    def _render(self):
-        """Draw Series (if any), then the Frame. Called by show and save."""
-        self._clear_marks()
-        self._draw_marks()
-        self._apply_finish()
-        return self.build()
-
-    def _draw_marks(self):
-        """Draw Series onto the Axes. Frame-only Charts have nothing to draw."""
-
-    def _apply_finish(self):
-        if self._x_lim is not None:
-            self.ax.set_xlim(*self._x_lim)
-        if self._y_lim is not None:
-            self.ax.set_ylim(*self._y_lim)
-        if self._x_format is not None:
-            self.ax.xaxis.set_major_formatter(self._tick_formatter(self._x_format))
-        if self._y_format is not None:
-            self.ax.yaxis.set_major_formatter(self._tick_formatter(self._y_format))
-
-    @staticmethod
-    def _tick_formatter(fmt):
-        if "{x" in fmt:
-            return StrMethodFormatter(fmt)
-
-        def _format(value, _pos):
-            if fmt.startswith("{"):
-                return fmt.format(value)
-            return format(value, fmt)
-
-        return FuncFormatter(_format)
-
-    def _clear_marks(self):
-        legend = self.ax.get_legend()
-        if legend is not None:
-            legend.remove()
-        for artist in self._mark_artists:
-            artist.remove()
-        self._mark_artists = []
-
-    def _remove_chrome(self):
-        for attr in ("_title_artist", "_subtitle_artist", "_footnote_artist"):
-            artist = getattr(self, attr)
-            if artist is not None:
-                artist.remove()
-                setattr(self, attr, None)
-
     def build(self):
         """
         Assemble the Frame with no data.
@@ -241,17 +120,13 @@ class BaseChart:
         self._remove_chrome()
 
         # Remove unnecessary spines for better readability
-        self._clean_spines()
+        self.stylist.style_spines(self.ax)
 
         # Add axis labels with proper styling
         self._add_axis_labels()
 
         # Style tick labels
-        self.ax.tick_params(
-            axis="both",
-            colors=self.background_color,
-            labelsize=self.theme.font_sizes["tick_label"],
-        )
+        self.stylist.style_ticks(self.ax)
 
         # Force layout calculation
         self.fig.canvas.draw()
@@ -272,18 +147,12 @@ class BaseChart:
 
         return self.fig, self.ax
 
-    def _clean_spines(self):
-        """
-        Remove unnecessary spines.
-
-        Reduces cognitive load and keeps the focus on the data.
-        """
-        self.ax.spines["top"].set_visible(self.theme.spine_top)
-        self.ax.spines["right"].set_visible(self.theme.spine_right)
-        self.ax.spines["left"].set_visible(self.theme.spine_left)
-        self.ax.spines["bottom"].set_visible(self.theme.spine_bottom)
-        self.ax.spines["left"].set_color(self.theme.axis_grey)
-        self.ax.spines["bottom"].set_color(self.theme.axis_grey)
+    def _remove_chrome(self):
+        for attr in ("_title_artist", "_subtitle_artist", "_footnote_artist"):
+            artist = getattr(self, attr)
+            if artist is not None:
+                artist.remove()
+                setattr(self, attr, None)
 
     def _add_axis_labels(self):
         """
@@ -291,6 +160,8 @@ class BaseChart:
 
         Labels are styled and positioned to be easy to locate and read quickly.
         """
+        style = self.stylist.axis_label_style()
+
         # Only draw axis labels when non-empty to avoid reserving layout space
         if self.x_label and str(self.x_label).strip():
             self.ax.set_xlabel(
@@ -298,10 +169,9 @@ class BaseChart:
                 rotation=0,
                 ha="left",
                 va="top",
-                fontsize=self.theme.font_sizes["axis_label"],
-                color=self.theme.axis_grey,
+                **style,
             )
-            self.ax.xaxis.label.set_color(self.theme.axis_grey)
+            self.ax.xaxis.label.set_color(style["color"])
 
         if self.y_label and str(self.y_label).strip():
             self.ax.set_ylabel(
@@ -309,10 +179,9 @@ class BaseChart:
                 rotation=90,
                 ha="left",
                 va="top",
-                fontsize=self.theme.font_sizes["axis_label"],
-                color=self.theme.axis_grey,
+                **style,
             )
-            self.ax.yaxis.label.set_color(self.theme.axis_grey)
+            self.ax.yaxis.label.set_color(style["color"])
 
     def _align_y_label_to_tick(self):
         """
@@ -430,9 +299,8 @@ class BaseChart:
             ylabel_bbox["x0"],
             y_pos,
             self.title,
-            fontsize=self.theme.font_sizes["title"],
-            color=self.theme.title_color,
             ha="left",
+            **self.stylist.title_style(),
         )
 
     def _add_subtitle(self):
@@ -451,9 +319,8 @@ class BaseChart:
             ylabel_bbox["x0"],
             0.86,
             self.subtitle,
-            fontsize=self.theme.font_sizes["subtitle"],
             ha="left",
-            color=self.theme.subtitle_color,
+            **self.stylist.subtitle_style(),
         )
 
     def _add_footnote(self):
@@ -474,7 +341,6 @@ class BaseChart:
             x_fig,
             0.00,
             self.footnote,
-            fontsize=self.theme.font_sizes["footnote"],
             ha="left",
-            color=self.theme.footnote_color,
+            **self.stylist.footnote_style(),
         )
