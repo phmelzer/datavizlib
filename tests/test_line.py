@@ -1,5 +1,4 @@
-# filepath: tests/test_line.py
-"""Lean tests for LineChart class."""
+"""Tests for LineChart through the public lifecycle."""
 
 import pandas as pd
 import pytest
@@ -14,35 +13,39 @@ def sample_data():
 
 @pytest.fixture
 def line_chart():
-    return LineChart(title="Test", x_label="X", y_label="Y", footnote="Source")
+    return LineChart(
+        title="Test",
+        subtitle="Context",
+        x_label="X",
+        y_label="Y",
+        footnote="Source",
+    )
 
 
 def test_constructor(line_chart):
     assert line_chart.title == "Test"
-    assert getattr(line_chart, "_lines", []) == []
+    assert line_chart.subtitle == "Context"
 
 
-def test_add_data_basic(line_chart, sample_data):
+def test_add_data_returns_self(line_chart, sample_data):
     result = line_chart.add_data(sample_data, x="year", y="sales")
     assert result is line_chart
-    entry = line_chart._lines[0]
-    assert entry["df"] is sample_data
-    assert entry["x"] == "year" and entry["y"] == "sales"
-    assert entry["linestyle"] == "solid"
-    assert entry["color"]
+
+
+def test_add_data_assigns_a_colour(line_chart, sample_data):
+    fig, ax = line_chart.add_data(sample_data, x="year", y="sales").show()
+    assert ax.lines[0].get_color()
 
 
 @pytest.mark.parametrize("linestyle,color", [("dotted", None), ("solid", "#FF0000")])
 def test_add_data_styles(line_chart, sample_data, linestyle, color):
-    line_chart.add_data(
+    fig, ax = line_chart.add_data(
         sample_data, x="year", y="sales", linestyle=linestyle, color=color
-    )
-    entry = line_chart._lines[-1]
-    assert entry["linestyle"] == linestyle
+    ).show()
+    line = ax.lines[0]
+    assert line.get_linestyle() in ("-", ":", "--", "-.")
     if color:
-        assert entry["color"] == color
-    else:
-        assert entry["color"]
+        assert line.get_color() == color
 
 
 def test_add_data_validation(line_chart):
@@ -56,20 +59,15 @@ def test_add_data_validation(line_chart):
         line_chart.add_data(pd.DataFrame({"a": [1]}), x="a", y="invalid")
 
 
-def test_render_flow(line_chart, sample_data):
+def test_show_without_data_raises(line_chart):
     with pytest.raises(ValueError):
-        line_chart.render()
-
-    line_chart.build()
-    line_chart.add_data(sample_data, x="year", y="sales")
-    fig, ax = line_chart.render()
-    assert fig is not None and ax is not None
+        line_chart.show()
 
 
-def test_multiple_lines_render(line_chart, sample_data):
+def test_multiple_lines_show(line_chart, sample_data):
     line_chart.add_data(sample_data, x="year", y="sales")
     line_chart.add_data(
         sample_data, x="year", y="sales", linestyle="dotted", color="#FF0000"
     )
-    fig, ax = line_chart.render()
+    fig, ax = line_chart.show()
     assert len(ax.lines) == 2

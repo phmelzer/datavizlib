@@ -1,196 +1,198 @@
-import numpy as np
-import pandas as pd
-
+from datavizlib.bar_layout import cap_group_width, grouped_bar_positions, stacked_bar_offsets
 from datavizlib.charts.base import BaseChart
+from datavizlib.series import Series, require_xy_columns, resolve_color
 
 
 class BarChart(BaseChart):
     """Bar chart implementation for grouped and categorical bar charts."""
 
-    def __init__(self, title, x_label, y_label, footnote, subtitle=None):
-        super().__init__(title, x_label, y_label, footnote, subtitle)
-        self._bars = []
+    def __init__(
+        self,
+        title=None,
+        x_label=None,
+        y_label=None,
+        footnote=None,
+        subtitle=None,
+        *,
+        look="explain",
+        stacked=False,
+        orientation="vertical",
+        width=0.8,
+        inner_gap=0.02,
+        show_legend=True,
+        bar_style="fill",
+    ):
+        super().__init__(
+            title, x_label, y_label, footnote, subtitle, look=look
+        )
+        if orientation not in ("vertical", "horizontal"):
+            raise ValueError("orientation must be 'vertical' or 'horizontal'")
+        if bar_style not in ("fill", "outline"):
+            raise ValueError("bar_style must be 'fill' or 'outline'")
+        self.stacked = stacked
+        self.orientation = orientation
+        self.width = width
+        self.inner_gap = inner_gap
+        self.show_legend = show_legend
+        self.bar_style = bar_style
 
     def add_data(self, df, x, y, label=None, color=None, alpha=1.0):
         """
         Add a bar series to the chart.
 
-        Args:
-            df: pandas DataFrame containing the data
-            x: column name for x categories
-            y: column name for bar heights
-            label: label for the series (optional)
-            color: a single color or a list of colors matching the number of rows
-            alpha: transparency from 0.0 to 1.0
+        Colour is chosen here and kept for later drawing.
 
         Returns:
             self for method chaining
         """
-
-        if not isinstance(df, pd.DataFrame):
-            raise ValueError("df must be a pandas DataFrame")
-
-        if x not in df.columns:
-            raise ValueError(f"Column '{x}' not found in DataFrame")
-        if y not in df.columns:
-            raise ValueError(f"Column '{y}' not found in DataFrame")
-
-        if isinstance(color, list) and len(color) != len(df):
-            raise ValueError(
-                "color must be a single value or a list matching the number of rows"
-            )
-
-        self._bars.append(
-            {
-                "df": df,
-                "x": x,
-                "y": y,
-                "label": label,
-                "color": color,
-                "alpha": alpha,
-            }
+        require_xy_columns(df, x, y)
+        color = resolve_color(color, self.color_palette, len(self.series), n_rows=len(df))
+        self.series.append(
+            Series(df, x, y, color, label=label, alpha=alpha)
         )
-
         return self
 
-    def render(
-        self,
-        width=0.8,
-        show_legend=True,
-        inner_gap=0.02,
-        stacked=False,
-        orientation="vertical",
-    ):
-        """
-        Render the bar chart and apply the shared base chart styling.
+    def outline_bars(self):
+        """Draw bars as outlines instead of filled marks."""
+        self.bar_style = "outline"
+        return self
 
-        Args:
-            width: total width for each category group
-            show_legend: whether to display a legend if labels are provided
-            inner_gap: gap between bars in a group
-            stacked: whether to stack the series instead of grouping them
-            orientation: "vertical" or "horizontal"
+    def label_values(self, fmt="{:.0f}"):
+        """Label each bar with its value. Applied when the Chart is drawn."""
+        self._value_label_fmt = fmt
+        return self
 
-        Returns:
-            tuple: (Figure, Axes)
-        """
-        if orientation not in ("vertical", "horizontal"):
-            raise ValueError("orientation must be 'vertical' or 'horizontal'")
+    def _bar_kwargs(self, item):
+        kwargs = {
+            "label": item.label,
+            "alpha": item.style["alpha"],
+            "clip_on": self._clip_on,
+        }
+        if self.bar_style == "outline":
+            kwargs["facecolor"] = "none"
+            kwargs["edgecolor"] = item.color
+            kwargs["linewidth"] = 1.5
+        else:
+            kwargs["color"] = item.color
+        return kwargs
 
-        if not self._bars:
-            raise ValueError("No data added. Call add_data() first.")
-
-        x_values = self._bars[0]["df"][self._bars[0]["x"]].tolist()
-        if any(bar["df"][bar["x"]].tolist() != x_values for bar in self._bars):
+    def _shared_categories(self):
+        sequences = [item.df[item.x].tolist() for item in self.series]
+        first = sequences[0]
+        if any(set(seq) != set(first) for seq in sequences):
             raise ValueError(
                 "All bar series must share the same x categories and order."
             )
+        if self._category_order is not None:
+            return list(self._category_order)
+        if any(seq != first for seq in sequences):
+            raise ValueError(
+                "All bar series must share the same x categories and order."
+            )
+        return first
 
-        x = np.arange(len(x_values))
-        group_width = min(0.9, width)
+    def _values_in_order(self, item, categories):
+        by_category = dict(zip(item.df[item.x].tolist(), item.df[item.y].tolist()))
+        return [by_category[category] for category in categories]
 
-        if stacked:
-            bar_width = group_width
-            if orientation == "vertical":
-                bottom = np.zeros(len(x))
-                for idx, bar in enumerate(self._bars):
-                    df = bar["df"]
-                    y_data = np.array(df[bar["y"]].tolist())
-                    color = (
-                        bar["color"]
-                        if bar["color"] is not None
-                        else self._get_next_color(idx)
-                    )
-                    self.ax.bar(
+    def _draw_marks(self):
+        if not self.series:
+            raise ValueError("No data added. Call add_data() first.")
+
+        x_values = self._shared_categories()
+        x = list(range(len(x_values)))
+        values = [self._values_in_order(item, x_values) for item in self.series]
+
+        if self.stacked:
+            bar_width = cap_group_width(self.width)
+            offsets = stacked_bar_offsets(values)
+            if self.orientation == "vertical":
+                for item, y_data, bottom in zip(self.series, values, offsets):
+                    container = self.ax.bar(
                         x,
                         y_data,
                         bar_width,
                         bottom=bottom,
-                        label=bar["label"],
-                        color=color,
-                        alpha=bar["alpha"],
+                        **self._bar_kwargs(item),
                     )
-                    bottom += y_data
+                    self._mark_artists.extend(container)
                 self.ax.set_xticks(x)
                 self.ax.set_xticklabels(x_values)
             else:
-                left = np.zeros(len(x))
-                for idx, bar in enumerate(self._bars):
-                    df = bar["df"]
-                    x_data = np.array(df[bar["y"]].tolist())
-                    color = (
-                        bar["color"]
-                        if bar["color"] is not None
-                        else self._get_next_color(idx)
-                    )
-                    self.ax.barh(
+                for item, x_data, left in zip(self.series, values, offsets):
+                    container = self.ax.barh(
                         x,
                         x_data,
                         bar_width,
                         left=left,
-                        label=bar["label"],
-                        color=color,
-                        alpha=bar["alpha"],
+                        **self._bar_kwargs(item),
                     )
-                    left += x_data
+                    self._mark_artists.extend(container)
                 self.ax.set_yticks(x)
                 self.ax.set_yticklabels(x_values)
         else:
-            # inner_gap is a fraction of the group_width for each inter-bar gap
-            gap = float(inner_gap) * group_width
-            n_series = len(self._bars)
-            if n_series <= 0:
-                raise ValueError("No bar series to render")
-
-            total_gap = gap * max(0, n_series - 1)
-            # Ensure gaps do not exceed group width
-            if total_gap >= group_width:
-                gap = 0.0
-                total_gap = 0.0
-
-            bar_width = (group_width - total_gap) / n_series
-
-            # Base offsets for each category; add per-series shift including gap
-            base_offsets = x - group_width / 2 + bar_width / 2
-
-            for idx, bar in enumerate(self._bars):
-                df = bar["df"]
-                y_data = df[bar["y"]].tolist()
-                color = (
-                    bar["color"]
-                    if bar["color"] is not None
-                    else self._get_next_color(idx)
-                )
-
-                series_offsets = base_offsets + idx * (bar_width + gap)
-
-                if orientation == "vertical":
-                    self.ax.bar(
+            centers, bar_width, _category_centers = grouped_bar_positions(
+                n_categories=len(x_values),
+                n_series=len(self.series),
+                width=self.width,
+                inner_gap=self.inner_gap,
+            )
+            for item, y_data, series_offsets in zip(self.series, values, centers):
+                if self.orientation == "vertical":
+                    container = self.ax.bar(
                         series_offsets,
                         y_data,
                         bar_width,
-                        label=bar["label"],
-                        color=color,
-                        alpha=bar["alpha"],
+                        **self._bar_kwargs(item),
                     )
                 else:
-                    self.ax.barh(
+                    container = self.ax.barh(
                         series_offsets,
                         y_data,
                         bar_width,
-                        label=bar["label"],
-                        color=color,
-                        alpha=bar["alpha"],
+                        **self._bar_kwargs(item),
                     )
+                self._mark_artists.extend(container)
 
-            if orientation == "vertical":
+            if self.orientation == "vertical":
                 self.ax.set_xticks(x)
                 self.ax.set_xticklabels(x_values)
             else:
                 self.ax.set_yticks(x)
                 self.ax.set_yticklabels(x_values)
 
-        if show_legend and any(bar["label"] for bar in self._bars):
+        if self.show_legend and any(item.label for item in self.series):
             self.ax.legend(loc="best", frameon=False)
 
-        return self.build()
+    def _apply_finish(self):
+        super()._apply_finish()
+        if self._value_label_fmt is None:
+            return
+        fmt = self._value_label_fmt
+        for container in self.ax.containers:
+            for patch in container:
+                height = patch.get_height()
+                width = patch.get_width()
+                x = patch.get_x()
+                y = patch.get_y()
+                if self.orientation == "vertical":
+                    text = self.ax.annotate(
+                        fmt.format(height),
+                        xy=(x + width / 2, y + height),
+                        xytext=(0, 4),
+                        textcoords="offset points",
+                        ha="center",
+                        va="bottom",
+                        clip_on=False,
+                    )
+                else:
+                    text = self.ax.annotate(
+                        fmt.format(width),
+                        xy=(x + width, y + height / 2),
+                        xytext=(4, 0),
+                        textcoords="offset points",
+                        ha="left",
+                        va="center",
+                        clip_on=False,
+                    )
+                self._mark_artists.append(text)

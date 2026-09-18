@@ -1,5 +1,4 @@
-# filepath: tests/test_base.py
-"""Lean tests for BaseChart class."""
+"""Tests for Frame construction and Look chrome rules."""
 
 import pytest
 
@@ -8,27 +7,60 @@ from datavizlib.charts.base import BaseChart
 
 @pytest.fixture
 def base_chart():
-    return BaseChart(title="Test", x_label="X", y_label="Y", footnote="Source")
+    return BaseChart(
+        title="Test",
+        subtitle="Context",
+        x_label="X",
+        y_label="Y",
+        footnote="Source",
+    )
 
 
 def test_constructor_and_attrs(base_chart):
     assert base_chart.title == "Test"
+    assert base_chart.subtitle == "Context"
     assert base_chart.x_label == "X"
     assert base_chart.y_label == "Y"
     assert base_chart.footnote == "Source"
+    assert base_chart.look == "explain"
 
 
-def test_optional_subtitle():
-    chart = BaseChart(title="T", x_label="X", y_label="Y", footnote="S", subtitle="Sub")
-    assert chart.subtitle == "Sub"
+def test_explain_look_is_the_default():
+    chart = BaseChart(title="T", subtitle="S", x_label="X", y_label="Y", footnote="F")
+    assert chart.look == "explain"
 
 
-def test_validation_errors():
+def test_explain_look_requires_title_subtitle_and_footnote():
     with pytest.raises(ValueError, match="title"):
-        BaseChart(title="", x_label="X", y_label="Y", footnote="S")
-    # x_label and y_label are optional for storytelling charts; no exception expected
-    BaseChart(title="T", x_label="", y_label="Y", footnote="S")
-    BaseChart(title="T", x_label="X", y_label="", footnote="S")
+        BaseChart(title="", subtitle="S", x_label="X", y_label="Y", footnote="F")
+    with pytest.raises(ValueError, match="subtitle"):
+        BaseChart(title="T", subtitle="", x_label="X", y_label="Y", footnote="F")
+    with pytest.raises(ValueError, match="footnote"):
+        BaseChart(title="T", subtitle="S", x_label="X", y_label="Y", footnote="")
+
+
+def test_explain_look_allows_empty_axis_labels():
+    BaseChart(title="T", subtitle="S", x_label="", y_label="Y", footnote="F")
+    BaseChart(title="T", subtitle="S", x_label="X", y_label="", footnote="F")
+
+
+def test_explore_look_allows_missing_chrome():
+    chart = BaseChart(look="explore")
+    assert chart.look == "explore"
+    fig, ax = chart.build()
+    assert fig is not None and ax is not None
+    assert fig.texts == []
+
+
+def test_look_cannot_be_changed_after_construction():
+    chart = BaseChart(title="T", subtitle="S", x_label="X", y_label="Y", footnote="F")
+    with pytest.raises(AttributeError):
+        chart.look = "explore"
+
+
+def test_unknown_look_is_rejected():
+    with pytest.raises(ValueError, match="look"):
+        BaseChart(title="T", subtitle="S", x_label="X", y_label="Y", footnote="F", look="print")
 
 
 def test_color_palette_and_helpers(base_chart):
