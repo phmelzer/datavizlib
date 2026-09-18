@@ -1,48 +1,45 @@
 # Simple Text
 
-> **Work in progress:** This file has not yet been reviewed against the current
-> template.
+> **Simple text** presents one or two key values through a concise written
+> statement or a typographic callout.
 
-## Scope
-
-Simple text covers cases where one or two numbers should be communicated
-directly rather than placed into a table or graph.
+---
 
 ## Use when
 
-- There are only one or two important numbers.
-- The number itself is the message.
-- A chart would make the number feel less direct or less prominent.
+- One or two values, together with brief context, carry the intended message.
+- The audience should receive an exact takeaway directly rather than infer it
+  from a visual pattern.
 
-## Avoid when
+## Prefer another form when
 
-- The audience needs to compare many values.
-- The relationship, trend, or distribution matters more than the individual
-  number.
-- The audience needs row-level lookup or exact values across a dataset.
+- The audience needs to look up exact values across many categories or fields;
+  use a table.
+- The audience needs to see a pattern, trend, distribution, relationship, or
+  comparison across several values; use a suitable graph.
 
 ## Design guidance
 
-- Make the number prominent.
-- Add a few supporting words to make the point clear.
-- Avoid wrapping a single number in a graph that adds no interpretive value.
+- Pair each value with enough language to state what it measures and why it
+  matters.
+- Include the unit, population or scope, and time period needed to interpret the
+  value.
+- Keep a reference value or comparison close to the primary value when it
+  changes the meaning of the message.
+- Make the primary value prominent through type size, weight, or contrast.
+- Keep supporting words readable but visually subordinate.
+- When showing two values, make their roles clear instead of giving both equal
+  emphasis by default.
+- When reducing several values to one summary, retain the underlying values or
+  other context needed to interpret what the summary leaves out.
 
-## Library behavior
+## Implications for `datavizlib`
 
-- `datavizlib` docs should include examples where the right answer is not to
-  create a chart.
-- Future utilities could support compact metric callouts for presentation or
-  report layouts.
+- A dedicated simple-text abstraction is not a current priority while
+  `datavizlib` remains focused on chart construction, but it may become
+  appropriate in the future.
 
-## Examples to add
+## Sources
 
-- One-number KPI callout.
-- Two-number before/after callout.
-
-## Related knowledge
-
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`
-- Techniques:
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."

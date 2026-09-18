@@ -1,48 +1,46 @@
 # Heatmaps
 
-> **Work in progress:** This file has not yet been reviewed against the current
-> template.
+> **Heatmaps** present values in a tabular structure and use color saturation
+> to encode relative magnitude, reducing the effort of scanning individual
+> cells.
 
-## Scope
-
-Heatmaps combine table-like detail with color cues that show relative magnitude.
+---
 
 ## Use when
 
-- The audience needs detailed values and quick visual targeting.
-- Relative magnitude across cells matters.
-- A table is useful, but reading every value would slow interpretation.
+- The audience needs both individual values and fast visual cues about relative
+  magnitude.
+- Values form meaningful rows and columns and can be compared on a common
+  quantitative scale.
+- Locating high, low, or otherwise notable cells across many values is the
+  primary task.
 
-## Avoid when
+## Prefer another form when
 
-- Exact values alone are sufficient.
-- Color saturation would imply precision the data does not support.
-- The color scale would be hard to interpret or inaccessible.
+- Precise differences between a small number of values matter more than a
+  broader pattern.
+- Cells contain incompatible units or scales that cannot share a meaningful
+  color mapping.
 
 ## Design guidance
 
-- Use color saturation to cue relative magnitude.
-- Keep the table structure quiet so color and values carry the message.
-- Always include a legend so the color encoding can be interpreted.
-- Choose color scales carefully, especially when comparing positive and negative
-  values.
-
-## Library behavior
-
-- Heatmap examples should include legends by default.
-- Defaults should avoid excessive borders and heavy shading outside the data
+- Use a color scale whose saturation or lightness changes consistently with
+  magnitude.
+- Always include a legend that explains the direction and range of the color
   encoding.
+- Choose colors that remain distinguishable for people with color-vision
+  deficiencies.
 
-## Examples to add
+## Implications for `datavizlib`
 
-- Table-to-heatmap redesign.
-- Heatmap with legend and restrained grid styling.
+- A dedicated heatmap abstraction is not a current priority, but it may become
+  appropriate as `datavizlib` expands beyond its core chart types.
+- If heatmap support is added, it should build on a tabular representation,
+  adding color encoding while preserving labels and cell values.
+- Heatmap defaults should include a legend and avoid heavy cell borders or
+  background styling that competes with the color encoding.
 
-## Related knowledge
+## Sources
 
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/reduce-cognitive-load.md`
-- Techniques:
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."

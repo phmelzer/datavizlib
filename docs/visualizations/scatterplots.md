@@ -1,46 +1,49 @@
 # Scatterplots
 
-> **Work in progress:** This file has not yet been reviewed against the current
-> template.
+> **Scatterplots** present paired quantitative values as points positioned along
+> two axes, making relationships, clusters, and unusual observations visible.
 
-## Scope
-
-Scatterplots show the relationship between two quantitative measures by encoding
-one measure on the horizontal axis and the other on the vertical axis.
+---
 
 ## Use when
 
-- You need to see whether two measures are related.
-- Each mark represents an observation with two quantitative values.
-- The audience needs to assess direction, strength, clusters, or outliers.
+- The primary task is to determine whether and how two quantitative measures
+  are related.
+- Each observation contains one value for each measure and can be represented
+  as a point.
 
-## Avoid when
+## Prefer another form when
 
-- The data is primarily categorical.
-- The relationship is not the communication goal.
-- Too many overlapping points make the pattern unreadable without additional
-  treatment.
+- The audience would need substantial explanation to interpret the form, and a
+  more familiar visualization can communicate the same message.
+- Plotting the two measures together would suggest a meaningful relationship
+  that the data or analysis does not support.
 
 ## Design guidance
 
-- Label axes clearly so both measures are understandable.
-- Use annotations or emphasis when one relationship, cluster, or outlier matters.
-- Avoid adding encodings that distract from the primary relationship.
+- Label each axis with the measure and unit it represents.
+- Keep marker size and opacity consistent for comparable observations, reducing
+  size or increasing transparency when points overlap.
+- Use color or annotations to emphasize relevant observations while keeping
+  the remaining points visible as context.
+- Add a reference line only when it supports the intended comparison, and
+  label what it represents.
+- Use color, size, or shape to encode another variable only when it supports the
+  audience's task and remains interpretable.
+- Do not describe a visual association as evidence that one measure causes the
+  other.
 
-## Library behavior
+## Implications for `datavizlib`
 
-- Scatterplot support should make axis labels and point styling explicit.
-- Examples should explain the relationship the audience is meant to inspect.
+- `datavizlib` should treat scatterplots as its primary visualization for
+  relationships between two quantitative measures.
+- A standard scatterplot should require paired horizontal and vertical value
+  fields.
+- Marker size, opacity, color, and shape should have sensible defaults and
+  remain configurable.
+- Reference lines and selective highlighting should be supported.
 
-## Examples to add
+## Sources
 
-- Business scatterplot showing relationship between two measures.
-- Scatterplot with one highlighted outlier or cluster.
-
-## Related knowledge
-
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`
-- Techniques:
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
-- Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."
