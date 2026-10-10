@@ -8,8 +8,6 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 import matplotlib.pyplot as plt
 
 from datavizlib.frame import Frame
-from datavizlib.stylist import Stylist
-from datavizlib.theme import THEMES_BY_LOOK
 
 
 class Chart:
@@ -42,7 +40,7 @@ class Chart:
             ValueError: If required parameters for the Look are missing.
         """
 
-        self._stylist = Stylist(THEMES_BY_LOOK[look])
+        # Frame validates the Look before building the Stylist that both share.
         self.frame = Frame(
             title=title,
             x_label=x_label,
@@ -50,8 +48,8 @@ class Chart:
             footnote=footnote,
             subtitle=subtitle,
             look=look,
-            stylist=self._stylist,
         )
+        self._stylist = self.frame.stylist
 
         self.series = []
         self._mark_artists = []
