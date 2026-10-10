@@ -17,8 +17,8 @@ class Stylist:
         ax.spines["right"].set_visible(theme.spine_right)
         ax.spines["left"].set_visible(theme.spine_left)
         ax.spines["bottom"].set_visible(theme.spine_bottom)
-        ax.spines["left"].set_color(theme.axis_grey)
-        ax.spines["bottom"].set_color(theme.axis_grey)
+        for spine in ax.spines.values():
+            spine.set_color(theme.axis_grey)
 
     def style_ticks(self, ax):
         """Set tick label color and size per the Theme."""
