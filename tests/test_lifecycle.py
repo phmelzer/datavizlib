@@ -36,6 +36,32 @@ def test_save_writes_file_and_returns_figure(tmp_path):
     assert ax is chart.frame.ax
 
 
+def _spy_savefig(monkeypatch, chart):
+    calls = []
+    monkeypatch.setattr(chart.frame.fig, "savefig", lambda path, **kwargs: calls.append(kwargs))
+    return calls
+
+
+def test_save_keeps_chrome_outside_the_axes_by_default(tmp_path, monkeypatch):
+    # The Frame sets a zero left margin, so the y label and ticks sit outside the figure
+    # unless the saved image is cropped to its contents.
+    chart = Chart(**_explain())
+    calls = _spy_savefig(monkeypatch, chart)
+
+    chart.save(tmp_path / "chart.png", dpi=100)
+
+    assert calls == [{"bbox_inches": "tight", "dpi": 100}]
+
+
+def test_save_lets_caller_override_bbox_inches(tmp_path, monkeypatch):
+    chart = Chart(**_explain())
+    calls = _spy_savefig(monkeypatch, chart)
+
+    chart.save(tmp_path / "chart.png", bbox_inches=None)
+
+    assert calls == [{"bbox_inches": None}]
+
+
 def test_line_chart_show_draws_series_after_add_data():
     df = pd.DataFrame({"year": [2020, 2021], "sales": [10, 20]})
     chart = LineChart(**_explain())

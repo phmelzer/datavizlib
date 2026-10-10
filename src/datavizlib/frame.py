@@ -129,7 +129,7 @@ class Frame:
         self.stylist.style_ticks(self.ax)
 
         # Force layout calculation
-        self.fig.canvas.draw()
+        self.fig.draw_without_rendering()
 
         # Align labels to axis boundaries only for labels that were drawn
         if self.y_label and str(self.y_label).strip():
@@ -138,7 +138,7 @@ class Frame:
             self._align_x_label_to_tick()
 
         # Re-draw after label movement
-        self.fig.canvas.draw()
+        self.fig.draw_without_rendering()
 
         # Add title elements
         self._add_title()
@@ -190,12 +190,12 @@ class Frame:
         The label's top edge aligns with where the axis line ends,
         improving scanability and reducing unnecessary eye movement.
         """
-        renderer = self.fig.canvas.get_renderer()
+        renderer = self.fig._get_renderer()
 
         # Place at a known reference point to measure offset
         ref_y = 0.5
         self.ax.yaxis.set_label_coords(-0.10, ref_y)
-        self.fig.canvas.draw()
+        self.fig.draw_without_rendering()
 
         # Measure where the top of the label ended up in axes coords
         bbox = self.ax.yaxis.label.get_window_extent(renderer=renderer)
@@ -212,12 +212,12 @@ class Frame:
         The label's left edge aligns with where the axis line begins,
         supporting natural left-to-right reading flow.
         """
-        renderer = self.fig.canvas.get_renderer()
+        renderer = self.fig._get_renderer()
 
         # Place at a known reference point to measure offset
         ref_x = 0.5
         self.ax.xaxis.set_label_coords(ref_x, -0.10)
-        self.fig.canvas.draw()
+        self.fig.draw_without_rendering()
 
         # Measure where the left of the label ended up in axes coords
         bbox = self.ax.xaxis.label.get_window_extent(renderer=renderer)
@@ -237,7 +237,7 @@ class Frame:
         lets titles/subtitles left-align to the leftmost visible axis content
         regardless of whether a y-label was provided.
         """
-        renderer = self.fig.canvas.get_renderer()
+        renderer = self.fig._get_renderer()
 
         if self.y_label and str(self.y_label).strip():
             bbox = self.ax.yaxis.label.get_window_extent(renderer=renderer)

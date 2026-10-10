@@ -1,5 +1,8 @@
 """Characterisation tests for Frame layout."""
 
+import pytest
+from matplotlib.backend_bases import FigureCanvasBase
+
 from datavizlib.frame import Frame
 
 
@@ -93,3 +96,24 @@ def test_empty_y_label_is_not_drawn():
 
     assert ax.get_ylabel() == ""
     assert set(_texts(fig)) == {"T", "S", "F"}
+
+
+@pytest.mark.parametrize("y_label", ["Y", ""])
+def test_layout_does_not_depend_on_an_agg_canvas(y_label):
+    # IPython can leave a figure on a bare FigureCanvasBase, which has no
+    # get_renderer() and whose draw() does nothing.
+    def _positions(frame):
+        fig, ax = frame.build()
+        texts = _texts(fig)
+        return [
+            *ax.yaxis.label.get_position(),
+            *ax.xaxis.label.get_position(),
+            *texts["T"].get_position(),
+            *texts["F"].get_position(),
+        ]
+
+    expected = _positions(_frame(y_label=y_label))
+    frame = _frame(y_label=y_label)
+    FigureCanvasBase(frame.fig)
+
+    assert _positions(frame) == pytest.approx(expected)

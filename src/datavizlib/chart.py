@@ -95,8 +95,14 @@ class Chart:
         return self.frame.fig, self.frame.ax
 
     def save(self, path, **kwargs):
-        """Draw the Chart, write it to path, and return (Figure, Axes)."""
+        """
+        Draw the Chart, write it to path, and return (Figure, Axes).
+
+        kwargs go to Figure.savefig. bbox_inches defaults to "tight" because the
+        Frame places the y label and tick labels outside the figure's left edge.
+        """
         self._render()
+        kwargs.setdefault("bbox_inches", "tight")
         self.frame.fig.savefig(path, **kwargs)
         return self.frame.fig, self.frame.ax
 
@@ -140,6 +146,10 @@ class Chart:
         self._stylist.apply_number_format(ax, x=self._x_format, y=self._y_format)
 
     def _clear_marks(self):
+        """
+        Remove the legend and the marks of the previous draw, so drawing twice does not duplicate them.
+        This scenario only occurs when a `show()` call is followed by `save()`.
+        """
         ax = self.frame.ax
         legend = ax.get_legend()
         if legend is not None:
