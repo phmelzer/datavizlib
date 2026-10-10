@@ -75,12 +75,22 @@ class BarChart(Chart):
         self.inner_gap = inner_gap
         self.show_legend = show_legend
         self.bar_style = bar_style
+        self._containers = []
 
     def add_data(self, df, x, y, label=None, color=None, alpha=1.0):
         """
         Add a bar series to the chart.
 
         Colour is chosen here and kept for later drawing.
+
+        Args:
+            df: pandas DataFrame containing the data
+            x: column name for x categories
+            y: column name for bar values
+            label: label for the series (default: None, no legend entry)
+            color: a single color, a list of colors with one per row of df, or
+                None to take the next color from the Theme palette (default: None)
+            alpha: transparency from 0.0 (invisible) to 1.0 (opaque) (default: 1.0)
 
         Returns:
             self for method chaining
@@ -94,6 +104,13 @@ class BarChart(Chart):
         )
         return self
 
+    def _clear_marks(self):
+        super()._clear_marks()
+        for container in self._containers:
+            if container in self.frame.ax.containers:
+                self.frame.ax.containers.remove(container)
+        self._containers = []
+
     def outline_bars(self):
         """Draw bars as outlines instead of filled marks."""
         self.bar_style = "outline"
@@ -103,6 +120,10 @@ class BarChart(Chart):
         """Label each bar with its value. Applied when the Chart is drawn."""
         self._value_label_fmt = fmt
         return self
+
+    def _track(self, container):
+        self._containers.append(container)
+        self._mark_artists.extend(container)
 
     def _bar_kwargs(self, item):
         kwargs = {
@@ -158,7 +179,7 @@ class BarChart(Chart):
                         bottom=bottom,
                         **self._bar_kwargs(item),
                     )
-                    self._mark_artists.extend(container)
+                    self._track(container)
                 ax.set_xticks(x)
                 ax.set_xticklabels(x_values)
             else:
@@ -170,7 +191,7 @@ class BarChart(Chart):
                         left=left,
                         **self._bar_kwargs(item),
                     )
-                    self._mark_artists.extend(container)
+                    self._track(container)
                 ax.set_yticks(x)
                 ax.set_yticklabels(x_values)
         else:
@@ -195,7 +216,7 @@ class BarChart(Chart):
                         bar_width,
                         **self._bar_kwargs(item),
                     )
-                self._mark_artists.extend(container)
+                self._track(container)
 
             if self.orientation == "vertical":
                 ax.set_xticks(x)
@@ -213,7 +234,7 @@ class BarChart(Chart):
             return
         ax = self.frame.ax
         fmt = self._value_label_fmt
-        for container in ax.containers:
+        for container in self._containers:
             for patch in container:
                 height = patch.get_height()
                 width = patch.get_width()

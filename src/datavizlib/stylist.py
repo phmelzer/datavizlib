@@ -10,10 +10,6 @@ class Stylist:
         self.theme = theme
         self.color_palette = list(theme.palette)
 
-    def next_color(self, index=0):
-        """Return a color from the palette."""
-        return self.color_palette[index % len(self.color_palette)]
-
     def style_spines(self, ax):
         """Set spine visibility and color per the Theme."""
         theme = self.theme

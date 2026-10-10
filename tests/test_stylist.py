@@ -11,12 +11,10 @@ def _explain(**kwargs):
     return Frame(**defaults)
 
 
-def test_color_palette_and_next_color():
+def test_color_palette_comes_from_theme():
     stylist = Stylist(EXPLAIN_THEME)
     assert stylist.color_palette
-    assert len(stylist.color_palette) >= 1
-    assert stylist.next_color(0) == stylist.color_palette[0]
-    assert stylist.next_color(len(stylist.color_palette)) == stylist.color_palette[0]
+    assert stylist.color_palette == list(EXPLAIN_THEME.palette)
 
 
 def test_explain_look_uses_explain_theme():

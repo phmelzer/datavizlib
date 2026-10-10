@@ -23,8 +23,25 @@ class LineChart(Chart):
 
         Colour is chosen here and kept for later drawing.
 
+        Args:
+            df: pandas DataFrame containing the data
+            x: column name for x-axis
+            y: column name for y-axis
+            linestyle: line style - "solid", "dashed", "dotted", "dashdot" (default: "solid")
+            color: hex color code (e.g., "#FF0000") or None to take the next color
+                from the Theme palette (default: None)
+            linewidth: line thickness in points (default: 2)
+            marker: marker style - "o" (circle), "s" (square), "^" (triangle), "D" (diamond),
+                   "*" (star), "x" (X), "+" (plus), None (no marker) (default: None)
+            markersize: size of markers in points (default: 6)
+            alpha: transparency from 0.0 (invisible) to 1.0 (opaque) (default: 1.0)
+            label: label for legend (default: None, no legend entry)
+
         Returns:
             self for method chaining
+
+        Raises:
+            ValueError: if df is not a DataFrame or missing required columns
         """
         require_xy_columns(df, x, y)
         color = resolve_color(color, self._stylist.color_palette, len(self.series))
