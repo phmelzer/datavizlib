@@ -1,16 +1,16 @@
 # Technique Title
 
-> For an **[outcome/goal]**, perform **[action]** because **[rationale]**.
+> For an **[outcome]**, perform **[action]** because **[rationale]**.
 
-Use this structure to formulate techniques consistently. Rules for each
-section live in the [techniques README](../techniques/README.md).
+Use this structure as the default. Natural wording is acceptable when the
+outcome, action, and rationale remain identifiable.
 
 ---
 
-## Outcome and applicability
+## Outcome
 
-Describe the outcome this technique supports, where it is useful, and what
-conditions qualify its use.
+Describe the outcome this technique supports and the recurring problem it
+addresses.
 
 ## Action
 
@@ -23,13 +23,22 @@ Explain why the action supports the stated outcome.
 
 ## Illustrations
 
-Optional. Delete this section when it adds no insight. Name charts, reports,
-or communication contexts where this technique fits.
+Optional. Delete this section when it adds no insight. Show one or more concrete
+examples that demonstrate the technique in use.
 
 ## Limits and failure modes
 
 When **[condition]**, this technique **[fails how]**. **[Do this instead]**.
 
+## Implications for `datavizlib`
+
+State the concrete, stable direction for reusable capabilities, configuration,
+documentation, examples, or workflows. If none has been identified, write: No
+concrete implications for `datavizlib`. Do not turn this section into an
+implementation plan or feature backlog.
+
 ## Sources
 
-- Author, *Source Title* (Year), relevant chapter or section.
+Identify where the knowledge came from.
+
+- Author, *Source Title* (Year) and relevant chapter.

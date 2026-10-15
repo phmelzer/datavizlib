@@ -1,45 +1,61 @@
 # Label Values Directly
 
-> For exact numbers the audience should not have to estimate, place labels next
-> to the data because reading a scale is extra lookup work.
+> For **quick access to exact numerical values**, **place labels directly on or
+> beside the relevant data marks**, because **an axis requires the audience to
+> translate each mark's position or length into a value**.
 
 ---
 
-## Outcome and applicability
+## Outcome
 
-Use this technique when exact values matter, only a manageable set of marks
-needs labels, and direct labels would remove an axis or cut back-and-forth eye
-movement. Prefer a muted axis instead when the task is shape, rank, or
-relative difference.
+The audience can read the exact numerical values that matter without estimating
+them from an axis.
+
+The recurring problem is requiring the audience to decode a scale when
+specific numbers, rather than the overall pattern, are the point.
 
 ## Action
 
-Put the value next to the bar, point, or slice it describes. Drop a redundant
-axis when the labels already carry the numbers. Keep a muted axis when the
-audience should read a trend or a relative comparison rather than a specific
-figure.
+Decide how much numerical specificity the audience needs. When specific values
+matter, place labels directly on or beside the marks they describe.
+
+If the labels provide all the values the audience needs, omit the axis when it
+would merely repeat the same information. If the audience should focus on
+big-picture trends, retain the axis and de-emphasize it visually instead.
 
 ## Rationale
 
-An axis or legend forces the audience to match a mark to a scale or key before
-they can read a value. When the exact number is the point, that lookup is
-wasted effort and a source of error.
+Position and length make patterns and comparisons visible, but the audience
+must translate them through a scale to recover exact values. Direct labels
+state those values at the point of use, removing that lookup and estimation.
+
+When the axis repeats information already provided by the labels, omitting it
+reduces redundancy and keeps attention on the values that matter.
 
 ## Illustrations
 
-- A bar chart whose takeaway is the value of each category.
-- A line chart that should emphasize selected endpoints, not every vertex.
-- A presentation slide where the audience cannot sit and read a scale.
+A bar chart intended to show exact category percentages can place each
+percentage inside its bar. If the labels communicate every value the audience
+needs, the numerical axis can be removed. Retain it in muted gray when it is
+needed to make a zero baseline clear.
 
 ## Limits and failure modes
 
-When more than about 8 to 10 marks are labeled, labels collide and reintroduce
-the clutter this technique was meant to remove. Label only the endpoints, the
-extremes, or the series under discussion, and keep a muted axis for the rest.
+When the audience should focus on a big-picture trend, direct labels can place
+undue emphasis on individual values. Retain the axis, de-emphasize it visually,
+and omit unnecessary labels.
 
-When labels cover only some of the values and the axis is removed, the audience
-loses scale for the unlabeled marks. Keep a muted axis until every value the
-audience needs is labeled.
+When removing the axis makes the scale or zero baseline unclear, the visual
+loses context needed for interpretation. Retain a subdued axis.
+
+When direct labels and the axis communicate the same values, they add redundant
+information. Remove one according to how the audience should use the visual.
+
+## Implications for `datavizlib`
+
+Charts should support configurable direct value labels and allow numerical axes
+to be visually de-emphasized or hidden. Because the appropriate choice depends
+on the audience's task, the library should not remove axes automatically.
 
 ## Sources
 

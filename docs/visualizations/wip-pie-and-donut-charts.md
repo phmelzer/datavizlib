@@ -44,9 +44,10 @@ through arc lengths. Both are difficult to read precisely.
 
 ## Related knowledge
 
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/reduce-cognitive-load.md`
+- Principles:
+  `docs/principles/choose-the-simplest-effective-communication-form.md`,
+  `docs/principles/wip-reduce-cognitive-load.md`
 - Techniques:
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`
+- Checklists: `docs/checklists/wip-choosing-an-effective-visual.md`
 - Source: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
   "Choosing an Effective Visual."

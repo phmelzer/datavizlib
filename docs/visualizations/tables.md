@@ -1,55 +1,41 @@
 # Tables
 
-> **Work in progress:** This file has not yet been reviewed against the current
-> template.
+> **Tables** present detailed values in labeled rows and columns, supporting
+> exact lookup and comparison through reading.
 
-## Scope
-
-Tables communicate detailed values through reading. They are useful when the
-audience needs to find specific values rather than perceive a visual pattern.
+---
 
 ## Use when
 
-- A mixed audience will each look for a different row or value of interest.
-- Exact values matter.
-- Multiple units of measure need to be shown together.
-- The communication is a document, report, or reference material.
+- The audience needs to read and interpret exact values rather than perceive a
+  visual pattern.
+- Different members of a mixed audience need to locate different rows or
+  values.
+- Multiple measures with different units need to share one display.
+- The medium allows readers to inspect the information at their own pace, as in
+  a report or reference.
 
-## Avoid when
+## Prefer another form when
 
-- The goal is to quickly show a trend, relationship, or comparison.
-- The communication is a live presentation and the audience needs to keep
-  listening.
-- Visual processing would make the point faster than reading.
+- The audience must listen to a speaker during a live presentation; reading a
+  table would divide attention between the speaker and the displayed content.
 
 ## Design guidance
 
-- Let the data take center stage.
-- Avoid heavy borders or strong shading that compete for attention.
-- Use light borders or whitespace to separate rows and columns.
-- Consider whether a heatmap would add useful visual cues without losing table
-  detail.
+- Let the table structure recede so labels and values take center stage.
+- Use whitespace to separate elements where possible.
+- Add borders only where they improve legibility; keep them light and neutral
+  rather than using heavy rules or shading.
 
-## Library behavior
+## Implications for `datavizlib`
 
-- `datavizlib` is chart-focused, but docs should explain when a table is the
-  better choice.
-- If table support is added later, defaults should use restrained borders,
-  whitespace, and quiet styling.
+- A dedicated table abstraction is not a current priority while `datavizlib`
+  remains focused on chart construction, but it may become appropriate in the
+  future.
+- If table support is added, its defaults should emphasize data through
+  whitespace and restrained borders.
 
-## Examples to add
+## Sources
 
-- Mixed-units reference table.
-- Clean table redesign with reduced borders and shading.
-
-## Related knowledge
-
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/reduce-cognitive-load.md`,
-  `docs/principles/11-use-perception-to-create-order.md`
-- Techniques: `docs/techniques/group-related-elements-visually.md`,
-  `docs/techniques/remove-redundant-structure.md`
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`,
-  `docs/checklists/reviewing-for-clutter.md`
-- Sources: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
-  "Choosing an Effective Visual"; Chapter 3: "Clutter Is Your Enemy!"
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."

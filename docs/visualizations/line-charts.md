@@ -1,55 +1,96 @@
 # Line Charts
 
-> **Work in progress:** This file has not yet been reviewed against the current
-> template.
+> Line charts represent quantitative values across a continuous or meaningfully
+> ordered domain as positions connected by lines, making change and trends
+> across the sequence easier to see.
 
-## Scope
-
-Line charts show continuous data, most often over time, by connecting ordered
-points with a line.
+---
 
 ## Use when
 
-- The data is continuous or ordered.
-- The audience needs to see a trend over time.
-- One or more series should be compared across consistent intervals.
-- A summary statistic or forecast should be shown with a range or confidence
-  band.
+- Understanding change in one or more quantitative measures across a continuous
+  domain is the primary task.
+- The audience needs to identify direction, rate of change, turning points, or
+  recurring patterns across the sequence.
+- Connecting observations represents a meaningful progression rather than a
+  relationship between unrelated categories.
+- The number of series is limited enough for each line and its pattern to remain
+  distinguishable, avoiding a spaghetti graph of overlapping lines.
 
-## Avoid when
+### Series arrangement
 
-- The horizontal axis contains unrelated categories.
-- The intervals on the horizontal axis are inconsistent.
-- Connecting points would imply continuity that does not exist.
+- Use a single line when one measure is enough for the intended analysis.
+- Use multiple lines when the audience needs to compare changes across series
+  that share the same domain and a compatible quantitative scale.
+
+### Estimates and uncertainty
+
+- Include an uncertainty band when the range around that estimate is important
+  for interpretation.
+
+## Prefer another form when
+
+- The domain consists of unrelated categories without a meaningful progression.
+- Comparing magnitudes at isolated categories matters more than understanding
+  change across a sequence.
+- Connecting observations would imply continuity or intermediate values that
+  the data does not support.
+- The audience needs to inspect a distribution, relationships between individual
+  observations, or exact values across many fields.
+- Too many overlapping or crossing series make individual patterns difficult to
+  follow.
 
 ## Design guidance
 
-- Use consistent intervals on the horizontal axis.
-- Connect points only when the connection is meaningful.
-- For forecasts, averages, or point estimates, consider showing the range or
-  confidence band directly on the graph.
-- Keep multi-series charts readable through direct labeling, restrained color,
-  or selective emphasis.
+### Domain and intervals
 
-## Library behavior
+- Connect observations in their meaningful domain order.
+- When the domain is time, use a consistent temporal granularity, such as days,
+  months, quarters, or years.
+- Use consistent tick intervals for that granularity and position observations
+  according to their actual place in time.
 
-- `LineChart` examples should use continuous or consistently spaced x-values.
-- Future support for ranges or confidence bands would help communicate
-  uncertainty directly.
-- Multi-series examples should demonstrate clear labeling and emphasis.
+### Scale
 
-## Examples to add
+- Choose a value-axis range that reveals meaningful change without exaggerating
+  it or removing context needed for interpretation.
+- Use a common value scale when lines are intended to be compared directly.
 
-- Single-series trend over time.
-- Multi-series line chart with direct labels.
-- Forecast line with confidence band.
+### Lines and markers
 
-## Related knowledge
+- Use consistent line widths for comparable series.
+- Show markers when individual observations need to remain visible, especially
+  for sparse or irregularly spaced data. Omit them when they make a dense line
+  harder to read.
+- Use a distinct line style when it communicates a meaningful difference, such
+  as separating observed values from a forecast.
 
-- Principles: `docs/principles/50-choose-the-simplest-effective-visual.md`,
-  `docs/principles/11-use-perception-to-create-order.md`
-- Techniques: `docs/techniques/group-related-elements-visually.md`
-- Checklists: `docs/checklists/choosing-an-effective-visual.md`,
-  `docs/checklists/reviewing-for-clutter.md`
-- Sources: Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
-  "Choosing an Effective Visual"; Chapter 3: "Clutter Is Your Enemy!"
+### Uncertainty bands
+
+- Keep the central estimate visible within its uncertainty band.
+- Preserve the lower and upper bounds needed to interpret the estimate.
+
+## Implications for `datavizlib`
+
+- `datavizlib` should treat line charts as a core supported visualization because
+  they are widely used to communicate change over time and other sequences.
+- Defining the data for a standard line chart should require only the domain and
+  value fields; sensible visual defaults should handle the rest.
+- One or multiple value fields should be addable against a shared domain in one
+  call.
+- Additional series should remain addable after the first render so users can
+  build a progression without reconstructing the chart.
+- Temporal axes should preserve actual spacing and choose readable tick intervals
+  and formatting based on the displayed time span.
+- Explicit missing values should break the line by default. Missing periods
+  should only be inferred when an expected frequency or gap rule is provided.
+- The value axis should not be forced to start at zero, and its range should
+  remain adjustable.
+- Line width, line style, and markers should have sensible defaults and remain
+  configurable.
+- Uncertainty bands should be possible.
+
+## Sources
+
+- Cole Nussbaumer Knaflic, *Storytelling with Data* (2015), Chapter 2:
+  "Choosing an Effective Visual."

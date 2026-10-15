@@ -26,8 +26,8 @@ before publishing or presenting it.
 
 ## Ready when
 
-The visual should preserve every element needed for accurate interpretation while
-making the intended signal appear easier and more worthwhile to process.
+The visual should preserve every element needed for accurate interpretation
+while making the intended signal appear easier and more worthwhile to process.
 
 ## Sources
 

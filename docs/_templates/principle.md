@@ -2,7 +2,8 @@
 
 > Because **[reason]**, prefer **[approach]** when **[applicability]**.
 
-Use this structure to formulate principles consistently.
+Use this structure as the default. Natural wording is acceptable when the
+reason, approach, and applicability remain identifiable.
 
 ---
 
@@ -20,15 +21,19 @@ Describe where the principle is useful and what conditions qualify its use.
 
 ## Illustrations
 
-Optional. Delete this section when it adds no insight. Show one or more
-contextual judgments rather than a procedure or list of actions.
+Optional. Delete this section when it adds no insight. Show one or more concrete
+examples that demonstrate contextual judgment rather than a procedure or list
+of actions.
 
 ## Implications for `datavizlib`
 
-Optional. Delete this section when it would only restate the principle. State
-the concrete, stable direction for code, defaults, documentation, examples, or
-workflows, including which decisions must remain contextual.
+State the concrete, stable direction for code, defaults, documentation,
+examples, or workflows, including which decisions must remain contextual. If
+none has been identified, write: No concrete implications for `datavizlib`.
+Do not turn this section into an implementation plan or feature backlog.
 
 ## Sources
 
-- Author, *Source Title* (Year), relevant chapter or section.
+Identify where the knowledge came from.
+
+- Author, *Source Title* (Year) and relevant chapter.
