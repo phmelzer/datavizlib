@@ -34,7 +34,7 @@
 - Comparing magnitudes at isolated categories matters more than understanding
   change across a sequence.
 - Connecting observations would imply continuity or intermediate values that
-  the data do not support.
+  the data does not support.
 - The audience needs to inspect a distribution, relationships between individual
   observations, or exact values across many fields.
 - Too many overlapping or crossing series make individual patterns difficult to
