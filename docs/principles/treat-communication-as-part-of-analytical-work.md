@@ -31,7 +31,7 @@ necessary; communication complements rather than compensates for either.
 
 After finding that ticket intake exceeds processing capacity, an analyst
 preparing a staffing request does not treat the monthly tracking chart as
-finished. For the managers making the decision, they favor a view that
+finished. For the managers making the decision, the analyst should favor a view that
 foregrounds the capacity gap and request for two hires.
 
 ## Implications for `datavizlib`
