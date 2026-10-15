@@ -22,7 +22,7 @@ message when the evidence changes what can reasonably be claimed.
 ## Applicability
 
 Apply this principle whenever data is used to support a point. The amount of
-context and supporting and opposing evidence needed depends on the situation
+context, and of supporting and opposing evidence needed depends on the situation
 and the audience's familiarity with the data and relationship with the
 communicator.
 
