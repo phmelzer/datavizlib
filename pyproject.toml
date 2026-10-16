@@ -14,6 +14,7 @@ classifiers = [
     "Operating System :: OS Independent"
 ]
 dependencies = [
+    "jupyter>=1.1.1",
     "matplotlib>=3.8",
     "nb-clean>=4.0.1",
     "pandas>=2.0",
