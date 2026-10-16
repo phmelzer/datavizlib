@@ -5,12 +5,14 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 (title, subtitle, footnote, axis labels, spines) is delegated to a Frame.
 """
 
+from abc import ABC, abstractmethod
+
 import matplotlib.pyplot as plt
 
 from datavizlib.frame import Frame
 
 
-class Chart:
+class Chart(ABC):
     """
     Base chart class owning the data/series lifecycle: add_data, show, save.
     """
@@ -67,6 +69,7 @@ class Chart:
     def look(self):
         return self.frame.look
 
+    @abstractmethod
     def add_data(self, df, **kwargs):
         """
         Add data to the chart.
@@ -81,10 +84,7 @@ class Chart:
         Returns:
             self for method chaining
 
-        Raises:
-            NotImplementedError: Always (must be overridden by subclass)
         """
-        raise NotImplementedError("Subclasses must implement add_data()")
 
     def show(self):
         """Draw the Chart, display it, and return (Figure, Axes)."""
