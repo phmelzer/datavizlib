@@ -6,7 +6,7 @@ authors = [
 ]
 description = "Opinionated matplotlib-based library for clean, presentation-ready charts and visual storytelling."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.12"
 keywords = ["data visualization", "matplotlib", "charting", "plotting"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
@@ -14,8 +14,11 @@ classifiers = [
     "Operating System :: OS Independent"
 ]
 dependencies = [
+    "jupyter>=1.1.1",
     "matplotlib>=3.8",
-    "pandas>=2.0"
+    "nb-clean>=4.0.1",
+    "pandas>=2.0",
+    "pre-commit>=4.7.0",
 ]
 
 license = {file = "LICENSE"}
