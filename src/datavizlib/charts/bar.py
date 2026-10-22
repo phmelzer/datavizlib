@@ -1,3 +1,5 @@
+from numbers import Real
+
 import numpy as np
 import pandas as pd
 from matplotlib.colors import is_color_like
@@ -29,7 +31,7 @@ class BarChart(Chart):
             group_width: finite total width of each category group, greater
                 than 0 and at most 1.0
             inner_gap: gap between grouped bars as a fraction of group width;
-                ignored for stacked bars and reset to zero if gaps fill the group
+                ignored for stacked bars; gaps must leave room for positive-width bars
             stacked: stack series instead of grouping them
             orientation: "vertical" or "horizontal"
             **kwargs: shared Chart constructor arguments, such as title,
@@ -41,12 +43,14 @@ class BarChart(Chart):
         """
         if orientation not in ("vertical", "horizontal"):
             raise ValueError("orientation must be 'vertical' or 'horizontal'")
-        if not np.isfinite(group_width) or not 0 < group_width <= 1.0:
+        if not self._is_finite_number(group_width) or not 0 < group_width <= 1.0:
             raise ValueError(
                 "group_width must be a finite number greater than 0 and at most 1.0"
             )
-        if not np.isfinite(inner_gap) or inner_gap < 0:
+        if not self._is_finite_number(inner_gap) or inner_gap < 0:
             raise ValueError("inner_gap must be a non-negative finite number")
+        if not isinstance(stacked, bool):
+            raise ValueError("stacked must be a boolean")
 
         if "x_label" in kwargs or "y_label" in kwargs:
             raise ValueError(
@@ -77,12 +81,28 @@ class BarChart(Chart):
                 Theme palette color; chosen here and kept for later drawing
             alpha: transparency from 0.0 to 1.0
 
-        All series must share the same categories and row order.
+        Data must be non-empty, with unique non-missing categories and finite
+        real numeric values. All series must share the same categories and row
+        order. DataFrames are retained by reference and revalidated when drawn.
         """
-        require_xy_columns(df, category, value)
+        self._validate_data(df, category, value)
+        if self.series:
+            first = self.series[0]
+            if df[category].tolist() != first.df[first.x].tolist():
+                raise ValueError(
+                    "All bar series must share the same categories and order."
+                )
+        if not self._is_finite_number(alpha) or not 0 <= alpha <= 1:
+            raise ValueError("alpha must be a finite number between 0 and 1")
         color = resolve_color(
             color, self._stylist.color_palette, len(self.series), n_rows=len(df)
         )
+        if isinstance(color, list):
+            if not all(is_color_like(entry) for entry in color):
+                raise ValueError("Every per-bar color must be a valid matplotlib color.")
+            color = list(color)
+        elif not is_color_like(color):
+            raise ValueError("color must be a valid matplotlib color")
         self.series.append(Series(df, category, value, color, label=label, alpha=alpha))
         return self
 
@@ -90,6 +110,17 @@ class BarChart(Chart):
         """Set numeric-axis limits with value=(min, max), in either orientation."""
         if x is not None or y is not None:
             raise ValueError("Use limit(value=...) instead of x or y for BarChart.")
+        if value is not None:
+            try:
+                value = tuple(value)
+            except TypeError as error:
+                raise ValueError("value limits must be a (min, max) pair.") from error
+            if (
+                len(value) != 2
+                or not all(self._is_finite_number(bound) for bound in value)
+                or value[0] >= value[1]
+            ):
+                raise ValueError("value limits must be finite numbers with min < max.")
         if self._orientation == "vertical":
             return super().limit(y=value)
         return super().limit(x=value)
@@ -100,6 +131,13 @@ class BarChart(Chart):
             raise ValueError(
                 "Use format_numbers(value=...) instead of x or y for BarChart."
             )
+        if value is not None:
+            if not isinstance(value, str) or not value:
+                raise ValueError("value format must be a non-empty format string.")
+            try:
+                self._stylist.tick_formatter(value)(1234.5, 0)
+            except (ValueError, TypeError, KeyError, IndexError) as error:
+                raise ValueError(f"Invalid value number format: {value!r}.") from error
         if self._orientation == "vertical":
             return super().format_numbers(y=value)
         return super().format_numbers(x=value)
@@ -123,7 +161,12 @@ class BarChart(Chart):
             raise ValueError(
                 "categories must be an iterable of category values, not a string"
             )
-        categories = list(categories)
+        try:
+            categories = list(categories)
+        except TypeError as error:
+            raise ValueError(
+                "categories must be an iterable of category values."
+            ) from error
         if not categories:
             raise ValueError("Provide at least one category to highlight.")
         if not is_color_like(color):
@@ -131,7 +174,9 @@ class BarChart(Chart):
         selected = [item for item in self.series if value is None or item.y == value]
         if not selected:
             raise ValueError(f"No series found with value={value!r}.")
+        # Validate every selection before changing colors to avoid partial highlights.
         for item in selected:
+            self._validate_data(item.df, item.x, item.y)
             missing = pd.Index(categories)[
                 ~pd.Index(categories).isin(item.df[item.x])
             ].tolist()
@@ -151,14 +196,22 @@ class BarChart(Chart):
         return self
 
     def _draw_marks(self):
+        """Draw validated series, track their containers, and label the category axis."""
         if not self.series:
             raise ValueError("No data added. Call add_data() first.")
 
         first = self.series[0]
+        # DataFrames are retained by reference, so they may have changed since intake.
+        for item in self.series:
+            self._validate_data(item.df, item.x, item.y)
+            resolve_color(
+                item.color, self._stylist.color_palette, 0, n_rows=len(item.df)
+            )
         categories = first.df[first.x].tolist()
         if any(item.df[item.x].tolist() != categories for item in self.series):
             raise ValueError("All bar series must share the same categories and order.")
 
+        # One row mapping keeps values and per-bar colors aligned without mutating data.
         row_order = np.arange(len(categories))
         if self._category_order is not None:
             index = pd.Index(categories)
@@ -175,19 +228,30 @@ class BarChart(Chart):
         ax = self.frame.ax
         positions = np.arange(len(categories))
         n_series = len(self.series)
-        gap = self._inner_gap * self._group_width
+        gap = 0.0 if self._stacked else self._inner_gap * self._group_width
         total_gap = gap * (n_series - 1)
+        # The available width can only be checked once the series count is known.
         if total_gap >= self._group_width:
-            gap = total_gap = 0.0
+            raise ValueError(
+                "inner_gap leaves no room for bars. Reduce inner_gap or the number "
+                "of grouped series."
+            )
         bar_width = (
             self._group_width
             if self._stacked
             else (self._group_width - total_gap) / n_series
         )
-        baseline = np.zeros(len(categories))
+        # Separate baselines prevent negative segments from subtracting from positive stacks.
+        positive = np.zeros(len(categories))
+        negative = np.zeros(len(categories))
 
         for idx, item in enumerate(self.series):
-            values = item.df[item.y].iloc[row_order].to_numpy()
+            values = item.df[item.y].iloc[row_order].to_numpy(dtype=float)
+            baseline = (
+                np.where(values >= 0, positive, negative)
+                if self._stacked
+                else np.zeros(len(categories))
+            )
             color = item.color
             if isinstance(color, list):
                 color = [color[row] for row in row_order]
@@ -211,7 +275,8 @@ class BarChart(Chart):
                 plotted = ax.barh(offsets, values, bar_width, left=baseline, **style)
             self._mark_artists.append(plotted)
             if self._stacked:
-                baseline = baseline + values
+                positive += np.where(values >= 0, values, 0)
+                negative += np.where(values < 0, values, 0)
 
         if self._orientation == "vertical":
             ax.set_xticks(positions, labels=categories)
@@ -223,3 +288,44 @@ class BarChart(Chart):
         ax.autoscale_view()
         if self._show_legend_if_labeled and any(item.label for item in self.series):
             ax.legend(loc="best", frameon=False)
+
+    @staticmethod
+    def _is_finite_number(value):
+        """Accept finite real numeric settings, excluding Python and NumPy booleans."""
+        return (
+            isinstance(value, Real)
+            and not isinstance(value, (bool, np.bool_))
+            and np.isfinite(value)
+        )
+
+    @staticmethod
+    def _validate_data(df, category, value):
+        """Require unambiguous categories and finite real values without coercing input."""
+        require_xy_columns(df, category, value)
+        if not df.columns.is_unique:
+            raise ValueError("DataFrame column names must be unique.")
+        if df.empty:
+            raise ValueError("Bar data must contain at least one row.")
+        categories = df[category]
+        if categories.isna().any():
+            raise ValueError("Categories must not contain missing values.")
+        try:
+            unique = categories.is_unique
+        except TypeError as error:
+            raise ValueError("Categories must be hashable values.") from error
+        if not unique:
+            raise ValueError(
+                "Categories must be unique; aggregate duplicate rows first."
+            )
+        values = df[value]
+        # Check dtype before conversion so numeric strings and complex values are not coerced.
+        if (
+            not pd.api.types.is_numeric_dtype(values.dtype)
+            or pd.api.types.is_bool_dtype(values.dtype)
+            or pd.api.types.is_complex_dtype(values.dtype)
+        ):
+            raise ValueError(f"Value column {value!r} must contain real numeric values.")
+        if values.isna().any():
+            raise ValueError(f"Value column {value!r} must not contain missing values.")
+        if not np.isfinite(values.to_numpy(dtype=float)).all():
+            raise ValueError(f"Value column {value!r} must not contain infinite values.")
