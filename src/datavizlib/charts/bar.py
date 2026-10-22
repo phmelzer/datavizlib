@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+from matplotlib.colors import is_color_like
 
 from datavizlib.chart import Chart
 from datavizlib.charts.series import Series, require_xy_columns, resolve_color
@@ -11,8 +12,9 @@ class BarChart(Chart):
     def __init__(
         self,
         *,
-        width=0.8,
-        show_legend=True,
+        category_label=None,
+        value_label=None,
+        group_width=0.8,
         inner_gap=0.02,
         stacked=False,
         orientation="vertical",
@@ -22,41 +24,54 @@ class BarChart(Chart):
         Initialize a bar chart with the same chrome and Looks as Chart.
 
         Args:
-            width: total width of each category group, capped at 0.9
-            show_legend: display a legend if series labels are provided
+            category_label: category-axis label, placed according to orientation
+            value_label: numeric-axis label, placed according to orientation
+            group_width: finite total width of each category group, greater
+                than 0 and at most 1.0
             inner_gap: gap between grouped bars as a fraction of group width;
                 ignored for stacked bars and reset to zero if gaps fill the group
             stacked: stack series instead of grouping them
             orientation: "vertical" or "horizontal"
             **kwargs: shared Chart constructor arguments, such as title,
-                subtitle, x_label, y_label, footnote, and look
+                subtitle, footnote, look, and show_legend_if_labeled
 
         The explain Look requires a title, subtitle, and footnote. The explore
-        Look requires no chrome. Axis labels always refer to the physical axes;
-        add_data's x column holds categories in either orientation.
+        Look requires no chrome. Category and value settings keep their meaning
+        in either orientation.
         """
         if orientation not in ("vertical", "horizontal"):
             raise ValueError("orientation must be 'vertical' or 'horizontal'")
-        if not np.isfinite(width) or width <= 0:
-            raise ValueError("width must be a positive finite number")
+        if not np.isfinite(group_width) or not 0 < group_width <= 1.0:
+            raise ValueError(
+                "group_width must be a finite number greater than 0 and at most 1.0"
+            )
         if not np.isfinite(inner_gap) or inner_gap < 0:
             raise ValueError("inner_gap must be a non-negative finite number")
 
-        super().__init__(**kwargs)
-        self._width = min(0.9, width)
-        self._show_legend = show_legend
+        if "x_label" in kwargs or "y_label" in kwargs:
+            raise ValueError(
+                "Use category_label and value_label instead of x_label and y_label "
+                "for BarChart."
+            )
+        x_label, y_label = (
+            (category_label, value_label)
+            if orientation == "vertical"
+            else (value_label, category_label)
+        )
+        super().__init__(x_label=x_label, y_label=y_label, **kwargs)
+        self._group_width = group_width
         self._inner_gap = inner_gap
         self._stacked = stacked
         self._orientation = orientation
 
-    def add_data(self, df, x, y, label=None, color=None, alpha=1.0):
+    def add_data(self, df, category, value, label=None, color=None, alpha=1.0):
         """
         Add a bar series and return self for method chaining.
 
         Args:
             df: pandas DataFrame containing the data
-            x: column name for categories, including for horizontal bars
-            y: column name for values
+            category: column name for categories
+            value: column name for numeric values
             label: optional legend label
             color: one color, a list matching the rows, or None for the next
                 Theme palette color; chosen here and kept for later drawing
@@ -64,13 +79,75 @@ class BarChart(Chart):
 
         All series must share the same categories and row order.
         """
-        require_xy_columns(df, x, y)
+        require_xy_columns(df, category, value)
         color = resolve_color(
             color, self._stylist.color_palette, len(self.series), n_rows=len(df)
         )
-        self.series.append(
-            Series(df, x, y, color, label=label, alpha=alpha)
-        )
+        self.series.append(Series(df, category, value, color, label=label, alpha=alpha))
+        return self
+
+    def limit(self, x=None, y=None, *, value=None):
+        """Set numeric-axis limits with value=(min, max), in either orientation."""
+        if x is not None or y is not None:
+            raise ValueError("Use limit(value=...) instead of x or y for BarChart.")
+        if self._orientation == "vertical":
+            return super().limit(y=value)
+        return super().limit(x=value)
+
+    def format_numbers(self, x=None, y=None, *, value=None):
+        """Format numeric-axis ticks with value='{:,.0f}', in either orientation."""
+        if x is not None or y is not None:
+            raise ValueError(
+                "Use format_numbers(value=...) instead of x or y for BarChart."
+            )
+        if self._orientation == "vertical":
+            return super().format_numbers(y=value)
+        return super().format_numbers(x=value)
+
+    def highlight(self, categories, *, color, value=None):
+        """
+        Recolor selected bars in already-added series and return self.
+
+        categories: iterable of category values to highlight.
+        color: one matplotlib color applied to the selected bars.
+        value: value column selecting series; omitted means all series. If multiple
+            series use this column, all are selected.
+
+        Other colors are unchanged. Highlights follow categories when reordered.
+        Later calls override earlier highlights on overlapping selections.
+        Raises ValueError for empty, unknown, or invalid selections or colors.
+        """
+        if not self.series:
+            raise ValueError("No data added. Call add_data() before highlight().")
+        if isinstance(categories, (str, bytes)):
+            raise ValueError(
+                "categories must be an iterable of category values, not a string"
+            )
+        categories = list(categories)
+        if not categories:
+            raise ValueError("Provide at least one category to highlight.")
+        if not is_color_like(color):
+            raise ValueError("color must be a single valid matplotlib color")
+        selected = [item for item in self.series if value is None or item.y == value]
+        if not selected:
+            raise ValueError(f"No series found with value={value!r}.")
+        for item in selected:
+            missing = pd.Index(categories)[
+                ~pd.Index(categories).isin(item.df[item.x])
+            ].tolist()
+            if missing:
+                raise ValueError(
+                    f"Categories {missing!r} not found in series with value={item.y!r}."
+                )
+        for item in selected:
+            colors = (
+                list(item.color)
+                if isinstance(item.color, list)
+                else [item.color] * len(item.df)
+            )
+            for row in np.flatnonzero(item.df[item.x].isin(categories).to_numpy()):
+                colors[row] = color
+            item.color = colors
         return self
 
     def _draw_marks(self):
@@ -80,9 +157,7 @@ class BarChart(Chart):
         first = self.series[0]
         categories = first.df[first.x].tolist()
         if any(item.df[item.x].tolist() != categories for item in self.series):
-            raise ValueError(
-                "All bar series must share the same x categories and order."
-            )
+            raise ValueError("All bar series must share the same categories and order.")
 
         row_order = np.arange(len(categories))
         if self._category_order is not None:
@@ -100,13 +175,14 @@ class BarChart(Chart):
         ax = self.frame.ax
         positions = np.arange(len(categories))
         n_series = len(self.series)
-        gap = self._inner_gap * self._width
+        gap = self._inner_gap * self._group_width
         total_gap = gap * (n_series - 1)
-        if total_gap >= self._width:
+        if total_gap >= self._group_width:
             gap = total_gap = 0.0
         bar_width = (
-            self._width if self._stacked
-            else (self._width - total_gap) / n_series
+            self._group_width
+            if self._stacked
+            else (self._group_width - total_gap) / n_series
         )
         baseline = np.zeros(len(categories))
 
@@ -116,8 +192,11 @@ class BarChart(Chart):
             if isinstance(color, list):
                 color = [color[row] for row in row_order]
             offsets = (
-                positions if self._stacked
-                else positions - self._width / 2 + bar_width / 2
+                positions
+                if self._stacked
+                else positions
+                - self._group_width / 2
+                + bar_width / 2
                 + idx * (bar_width + gap)
             )
             style = dict(
@@ -127,13 +206,9 @@ class BarChart(Chart):
                 clip_on=self._clip_on,
             )
             if self._orientation == "vertical":
-                plotted = ax.bar(
-                    offsets, values, bar_width, bottom=baseline, **style
-                )
+                plotted = ax.bar(offsets, values, bar_width, bottom=baseline, **style)
             else:
-                plotted = ax.barh(
-                    offsets, values, bar_width, left=baseline, **style
-                )
+                plotted = ax.barh(offsets, values, bar_width, left=baseline, **style)
             self._mark_artists.append(plotted)
             if self._stacked:
                 baseline = baseline + values
@@ -146,5 +221,5 @@ class BarChart(Chart):
         # Removed containers no longer contribute to the limits on a redraw.
         ax.relim()
         ax.autoscale_view()
-        if self._show_legend and any(item.label for item in self.series):
+        if self._show_legend_if_labeled and any(item.label for item in self.series):
             ax.legend(loc="best", frameon=False)

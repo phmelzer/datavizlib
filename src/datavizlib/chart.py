@@ -26,6 +26,7 @@ class Chart(ABC):
         subtitle=None,
         *,
         look="explain",
+        show_legend_if_labeled=True,
     ):
         """
         Initialize chart with required elements.
@@ -37,6 +38,7 @@ class Chart(ABC):
             y_label (str, optional)
             footnote (str)
             look: "explain" (default) or "explore"
+            show_legend_if_labeled: display a legend if series labels are provided
 
         Raises:
             ValueError: If required parameters for the Look are missing.
@@ -52,6 +54,7 @@ class Chart(ABC):
             look=look,
         )
         self._stylist = self.frame.stylist
+        self._show_legend_if_labeled = show_legend_if_labeled
 
         self.series = []
         self._mark_artists = []
