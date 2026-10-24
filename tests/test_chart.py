@@ -1,0 +1,82 @@
+"""Tests for the Chart abstract base class."""
+
+from unittest.mock import MagicMock, call
+
+import pytest
+
+from datavizlib.chart import Chart
+from datavizlib.charts.line import LineChart
+
+
+def test_chart_cannot_be_instantiated():
+    with pytest.raises(TypeError, match="add_data"):
+        Chart(title="T", footnote="S")
+
+
+def test_subclass_without_add_data_cannot_be_instantiated():
+    class Incomplete(Chart):
+        pass
+
+    with pytest.raises(TypeError, match="add_data"):
+        Incomplete(title="T", footnote="S")
+
+
+def test_concrete_chart_can_be_instantiated():
+    assert isinstance(LineChart(look="explore"), Chart)
+
+
+class TestChartSave:
+    """Unit tests for the Chart.save method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+        self.render_mock = MagicMock(return_value=(self.chart.frame.fig, self.chart.frame.ax))
+        self.savefig_mock = MagicMock()
+        self.chart._render = self.render_mock
+        self.chart.frame.fig.savefig = self.savefig_mock
+
+    def teardown_method(self):
+        del self.chart._render
+        del self.chart.frame.fig.savefig
+
+    def test_save_renders_chart_before_saving(self):
+        workflow = MagicMock()
+        workflow.render.return_value = (self.chart.frame.fig, self.chart.frame.ax)
+        self.chart._render = workflow.render
+        self.chart.frame.fig.savefig = workflow.savefig
+
+        self.chart.save("out.png")
+
+        assert workflow.mock_calls == [
+            call.render(),
+            call.savefig("out.png", bbox_inches="tight"),
+        ]
+
+    def test_save_renders_chart_once(self):
+        self.chart.save("out.png")
+        self.render_mock.assert_called_once()
+
+    def test_save_saves_with_default_bbox_inches(self):
+        self.chart.save("out.png")
+        self.savefig_mock.assert_called_once_with("out.png", bbox_inches="tight")
+
+    def test_save_forwards_custom_kwargs_to_savefig(self):
+        self.chart.save("out.png", dpi=300, transparent=True)
+        self.savefig_mock.assert_called_once_with(
+            "out.png", dpi=300, transparent=True, bbox_inches="tight"
+        )
+
+    def test_save_allows_caller_to_override_bbox_inches(self):
+        self.chart.save("out.pdf", bbox_inches="standard")
+        self.savefig_mock.assert_called_once_with("out.pdf", bbox_inches="standard")
+
+    def test_save_returns_fig_and_ax(self):
+        fig, ax = self.chart.save("out.png")
+        assert fig is self.chart.frame.fig
+        assert ax is self.chart.frame.ax
