@@ -122,3 +122,42 @@ class TestChartShow:
         fig, ax = self.chart.show()
         assert fig is self.chart.frame.fig
         assert ax is self.chart.frame.ax
+
+
+class TestChartRender:
+    """Unit tests for the Chart._render method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+        self.workflow = MagicMock()
+        self.workflow.build.return_value = (self.chart.frame.fig, self.chart.frame.ax)
+        self.chart._clear_marks = self.workflow.clear_marks
+        self.chart._draw_marks = self.workflow.draw_marks
+        self.chart._apply_finish = self.workflow.apply_finish
+        self.chart.frame.build = self.workflow.build
+
+    def teardown_method(self):
+        del self.chart._clear_marks
+        del self.chart._draw_marks
+        del self.chart._apply_finish
+        del self.chart.frame.build
+
+    def test_render_runs_clear_draw_apply_build_in_order(self):
+        self.chart._render()
+
+        assert self.workflow.mock_calls == [
+            call.clear_marks(),
+            call.draw_marks(),
+            call.apply_finish(),
+            call.build(),
+        ]
+
+    def test_render_returns_fig_and_ax_from_build(self):
+        result = self.chart._render()
+        assert result == (self.chart.frame.fig, self.chart.frame.ax)
