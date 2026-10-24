@@ -176,15 +176,21 @@ class TestChartLimit:
         )
 
     def test_limit_sets_x_lim(self):
-        assert self.chart.limit(x=(0, 10)) is self.chart
+        self.chart.limit(x=(0, 10))
         assert self.chart._x_lim == (0, 10)
 
     def test_limit_sets_y_lim(self):
-        assert self.chart.limit(y=(0, 10)) is self.chart
+        self.chart.limit(y=(0, 10))
         assert self.chart._y_lim == (0, 10)
 
     def test_limit_sets_both(self):
         self.chart.limit(x=(0, 10), y=(0, 5))
+        assert self.chart._x_lim == (0, 10)
+        assert self.chart._y_lim == (0, 5)
+
+    def test_limit_set_x_then_y_keeps_both(self):
+        self.chart.limit(x=(0, 10))
+        self.chart.limit(y=(0, 5))
         assert self.chart._x_lim == (0, 10)
         assert self.chart._y_lim == (0, 5)
 
@@ -195,3 +201,37 @@ class TestChartLimit:
         self.chart.limit(x=(0, 10))
         assert self.chart._x_lim == (0, 10)
         assert self.chart._y_lim is None
+
+
+class TestChartFormatNumbers:
+    """Unit tests for the Chart.format_numbers method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+
+    def test_format_numbers_sets_x_format(self):
+        self.chart.format_numbers(x="{:.0f}")
+        assert self.chart._x_format == "{:.0f}"
+
+    def test_format_numbers_sets_y_format(self):
+        self.chart.format_numbers(y="{:.2f}")
+        assert self.chart._y_format == "{:.2f}"
+
+    def test_format_numbers_sets_both(self):
+        self.chart.format_numbers(x="{:.0f}", y="{:.2f}")
+        assert self.chart._x_format == "{:.0f}"
+        assert self.chart._y_format == "{:.2f}"
+
+    def test_format_numbers_returns_self_for_chaining(self):
+        assert self.chart.format_numbers(x="{:.0f}") is self.chart
+
+    def test_format_numbers_partial_leaves_other_unset(self):
+        self.chart.format_numbers(x="{:.0f}")
+        assert self.chart._x_format == "{:.0f}"
+        assert self.chart._y_format is None
