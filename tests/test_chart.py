@@ -161,3 +161,37 @@ class TestChartRender:
     def test_render_returns_fig_and_ax_from_build(self):
         result = self.chart._render()
         assert result == (self.chart.frame.fig, self.chart.frame.ax)
+
+
+class TestChartLimit:
+    """Unit tests for the Chart.limit method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+
+    def test_limit_sets_x_lim(self):
+        assert self.chart.limit(x=(0, 10)) is self.chart
+        assert self.chart._x_lim == (0, 10)
+
+    def test_limit_sets_y_lim(self):
+        assert self.chart.limit(y=(0, 10)) is self.chart
+        assert self.chart._y_lim == (0, 10)
+
+    def test_limit_sets_both(self):
+        self.chart.limit(x=(0, 10), y=(0, 5))
+        assert self.chart._x_lim == (0, 10)
+        assert self.chart._y_lim == (0, 5)
+
+    def test_limit_returns_self_for_chaining(self):
+        assert self.chart.limit(x=(0, 10)) is self.chart
+
+    def test_limit_partial_leaves_other_unset(self):
+        self.chart.limit(x=(0, 10))
+        assert self.chart._x_lim == (0, 10)
+        assert self.chart._y_lim is None
