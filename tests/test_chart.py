@@ -1,6 +1,6 @@
 """Tests for the Chart abstract base class."""
 
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 
@@ -78,5 +78,47 @@ class TestChartSave:
 
     def test_save_returns_fig_and_ax(self):
         fig, ax = self.chart.save("out.png")
+        assert fig is self.chart.frame.fig
+        assert ax is self.chart.frame.ax
+
+
+class TestChartShow:
+    """Unit tests for the Chart.show method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+        self.workflow = MagicMock()
+        self.workflow.render.return_value = (self.chart.frame.fig, self.chart.frame.ax)
+        self.workflow.show.return_value = (self.chart.frame.fig, self.chart.frame.ax)
+        self.chart._render = self.workflow.render
+
+        self.plt_patch = patch("datavizlib.chart.plt")
+        self.plt_mock = self.plt_patch.start()
+        self.plt_mock.show = self.workflow.show
+
+    def teardown_method(self):
+        del self.chart._render
+        self.plt_patch.stop()
+
+    def test_show_renders_chart_before_displaying(self):
+        self.chart.show()
+
+        assert self.workflow.mock_calls == [
+            call.render(),
+            call.show(),
+        ]
+
+    def test_show_displays_the_chart(self):
+        self.chart.show()
+        self.plt_mock.show.assert_called_once()
+
+    def test_show_returns_fig_and_ax(self):
+        fig, ax = self.chart.show()
         assert fig is self.chart.frame.fig
         assert ax is self.chart.frame.ax
