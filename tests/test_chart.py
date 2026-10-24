@@ -2,7 +2,9 @@
 
 from unittest.mock import MagicMock, call, patch
 
+import pandas as pd
 import pytest
+from matplotlib.ticker import FuncFormatter
 
 from datavizlib.chart import Chart
 from datavizlib.charts.line import LineChart
@@ -235,3 +237,217 @@ class TestChartFormatNumbers:
         self.chart.format_numbers(x="{:.0f}")
         assert self.chart._x_format == "{:.0f}"
         assert self.chart._y_format is None
+
+
+class TestChartOrderCategories:
+    """Unit tests for the Chart.order_categories method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+
+    def test_order_categories_sets_order(self):
+        self.chart.order_categories(["b", "a"])
+        assert self.chart._category_order == ["b", "a"]
+
+    def test_order_categories_stores_a_copy(self):
+        categories = ["b", "a"]
+        self.chart.order_categories(categories)
+        categories.append("c")
+        assert self.chart._category_order == ["b", "a"]
+
+    def test_order_categories_returns_self_for_chaining(self):
+        assert self.chart.order_categories(["b", "a"]) is self.chart
+
+
+class TestChartLook:
+    """Unit tests for the Chart.look property."""
+
+    def test_default_look_is_explain(self):
+        chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+        assert chart.look == "explain"
+
+    def test_look_can_be_explore(self):
+        chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+            look="explore",
+        )
+        assert chart.look == "explore"
+
+
+class TestChartInit:
+    """Unit tests for the Chart.__init__ method."""
+
+    def test_init_default_state(self):
+        chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+        assert chart.series == []
+        assert chart._mark_artists == []
+        assert chart._x_lim is None
+        assert chart._y_lim is None
+        assert chart._x_format is None
+        assert chart._y_format is None
+        assert chart._clip_on is False
+        assert chart._end_label_fmt is None
+        assert chart._mark_at is None
+        assert chart._category_order is None
+        assert chart._value_label_fmt is None
+        assert chart.look == "explain"
+
+    def test_init_look_can_be_explore(self):
+        chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+            look="explore",
+        )
+        assert chart.look == "explore"
+
+    def test_init_invalid_look_raises_value_error(self):
+        with pytest.raises(ValueError, match="look must be 'explain' or 'explore'"):
+            LineChart(
+                title="Title",
+                subtitle="Subtitle",
+                x_label="X",
+                y_label="Y",
+                footnote="Source",
+                look="invalid",
+            )
+
+    def test_init_missing_required_elements_raise_value_error(self):
+        with pytest.raises(ValueError, match="title is required"):
+            LineChart(
+                title="",
+                subtitle="Subtitle",
+                x_label="X",
+                y_label="Y",
+                footnote="Source",
+            )
+        with pytest.raises(ValueError, match="subtitle is required"):
+            LineChart(
+                title="Title",
+                subtitle="",
+                x_label="X",
+                y_label="Y",
+                footnote="Source",
+            )
+        with pytest.raises(ValueError, match="footnote is required"):
+            LineChart(
+                title="Title",
+                subtitle="Subtitle",
+                x_label="X",
+                y_label="Y",
+                footnote="",
+            )
+
+
+class TestChartClearMarks:
+    """Unit tests for the Chart._clear_marks method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+        self.artist1 = MagicMock()
+        self.artist2 = MagicMock()
+        self.chart._mark_artists = [self.artist1, self.artist2]
+        self.chart.frame.ax = MagicMock()
+
+    def test_clear_marks_removes_all_mark_artists(self):
+        self.chart._clear_marks()
+
+        self.artist1.remove.assert_called_once()
+        self.artist2.remove.assert_called_once()
+
+    def test_clear_marks_resets_mark_artists(self):
+        self.chart._clear_marks()
+
+        assert self.chart._mark_artists == []
+
+    def test_clear_marks_removes_legend_when_present(self):
+        legend = MagicMock()
+        self.chart.frame.ax.get_legend.return_value = legend
+
+        self.chart._clear_marks()
+
+        legend.remove.assert_called_once()
+
+    def test_clear_marks_skips_legend_removal_when_absent(self):
+        self.chart.frame.ax.get_legend.return_value = None
+
+        self.chart._clear_marks()
+
+        assert self.chart._mark_artists == []
+
+
+class TestChartApplyFinish:
+    """Unit tests for the Chart._apply_finish method."""
+
+    def setup_method(self):
+        self.chart = LineChart(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Y",
+            footnote="Source",
+        )
+
+    def test_apply_finish_sets_xlim_from_limit(self):
+        self.chart.limit(x=(0, 10))
+        self.chart._apply_finish()
+        assert self.chart.frame.ax.get_xlim() == (0, 10)
+
+    def test_apply_finish_sets_ylim_from_limit(self):
+        self.chart.limit(y=(0, 5))
+        self.chart._apply_finish()
+        assert self.chart.frame.ax.get_ylim() == (0, 5)
+
+    def test_apply_finish_sets_both_x_and_y_limits(self):
+        self.chart.limit(x=(0, 10), y=(0, 5))
+        self.chart._apply_finish()
+        assert self.chart.frame.ax.get_xlim() == (0, 10)
+        assert self.chart.frame.ax.get_ylim() == (0, 5)
+
+    def test_apply_finish_applies_number_format(self):
+        self.chart.format_numbers(x="{:.0f}")
+        self.chart._apply_finish()
+        assert isinstance(
+            self.chart.frame.ax.xaxis.get_major_formatter(), FuncFormatter
+        )
+
+    def test_apply_finish_skips_unset_limits_and_formats(self):
+        ax_mock = MagicMock()
+        self.chart.frame.ax = ax_mock
+
+        self.chart._apply_finish()
+
+        ax_mock.set_xlim.assert_not_called()
+        ax_mock.set_ylim.assert_not_called()
+        ax_mock.xaxis.set_major_formatter.assert_not_called()
+        ax_mock.yaxis.set_major_formatter.assert_not_called()

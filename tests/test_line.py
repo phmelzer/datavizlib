@@ -73,3 +73,33 @@ def test_multiple_lines_render(line_chart, sample_data):
     )
     fig, ax = line_chart.render()
     assert len(ax.lines) == 2
+
+
+def test_draw_marks_raises_without_data():
+    chart = LineChart(
+        title="Test", x_label="X", y_label="Y", footnote="Source", subtitle="Sub"
+    )
+    with pytest.raises(ValueError, match="No data added. Call add_data"):
+        chart._draw_marks()
+
+
+def test_draw_marks_registers_artists_and_adds_legend():
+    chart = LineChart(
+        title="Test", x_label="X", y_label="Y", footnote="Source", subtitle="Sub"
+    )
+    df = pd.DataFrame({"year": [2020, 2021, 2022], "sales": [100, 150, 130]})
+    chart.add_data(df, x="year", y="sales", label="Sales")
+    chart._draw_marks()
+    assert len(chart._mark_artists) > 0
+    assert chart.frame.ax.get_legend() is not None
+
+
+def test_draw_marks_does_not_add_legend_without_label():
+    chart = LineChart(
+        title="Test", x_label="X", y_label="Y", footnote="Source", subtitle="Sub"
+    )
+    df = pd.DataFrame({"year": [2020, 2021, 2022], "sales": [100, 150, 130]})
+    chart.add_data(df, x="year", y="sales")
+    chart._draw_marks()
+    assert len(chart._mark_artists) > 0
+    assert chart.frame.ax.get_legend() is None

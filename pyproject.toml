@@ -19,6 +19,7 @@ dependencies = [
     "nb-clean>=4.0.1",
     "pandas>=2.0",
     "pre-commit>=4.7.0",
+    "pytest>=9.1.1",
 ]
 
 license = {file = "LICENSE"}
