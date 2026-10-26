@@ -6,8 +6,12 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 """
 
 from abc import ABC, abstractmethod
+from typing import Any, Self
 
 import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
 from datavizlib.frame import Frame
 
@@ -19,24 +23,27 @@ class Chart(ABC):
 
     def __init__(
         self,
-        title=None,
-        x_label=None,
-        y_label=None,
-        footnote=None,
-        subtitle=None,
+        title: str | None = None,
+        x_label: str | None = None,
+        y_label: str | None = None,
+        footnote: str | None = None,
+        subtitle: str | None = None,
         *,
-        look="explain",
-    ):
+        look: str = "explain",
+    ) -> None:
         """
         Initialize chart with required elements.
 
         Args:
-            title (str)
-            subtitle (str, optional in exploration Look)
-            x_label (str, optional)
-            y_label (str, optional)
-            footnote (str)
-            look: "explain" (default) or "explore"
+            title (str, optional): Chart title. Required for the "explain" Look.
+            subtitle (str, optional): Chart subtitle. Required for the "explain"
+                Look; optional in the "explore" Look.
+            x_label (str, optional): Label for the x axis. Optional.
+            y_label (str, optional): Label for the y axis. Optional.
+            footnote (str, optional): Footnote, e.g. data source. Required for
+                the "explain" Look.
+            look (str): The Look to build the chart with: "explain" (default) or
+                "explore".
 
         Raises:
             ValueError: If required parameters for the Look are missing.
@@ -66,11 +73,12 @@ class Chart(ABC):
         self._value_label_fmt = None
 
     @property
-    def look(self):
+    def look(self) -> str:
+        """Return the Look ("explain" or "explore") the chart was built with."""
         return self.frame.look
 
     @abstractmethod
-    def add_data(self, df, **kwargs):
+    def add_data(self, df: pd.DataFrame, **kwargs: Any) -> Self:
         """
         Add data to the chart.
 
@@ -78,64 +86,130 @@ class Chart(ABC):
         override this method to implement their specific data handling logic.
 
         Args:
-            df: pandas DataFrame containing the data
-            **kwargs: Chart-specific arguments (e.g., x, y for LineChart)
+            df (pd.DataFrame): DataFrame containing the data.
+            **kwargs (Any): Chart-specific arguments (e.g., x, y for LineChart).
 
         Returns:
-            self for method chaining
+            Self: The chart, for method chaining.
 
         """
 
-    def show(self):
-        """Draw the Chart, display it, and return (Figure, Axes)."""
+    def show(self) -> tuple[Figure, Axes]:
+        """
+        Draw the Chart, display it, and return (Figure, Axes).
+
+        Returns:
+            tuple: (Figure, Axes) of the drawn chart.
+
+        """
         self._render()
         plt.show()
         return self.frame.fig, self.frame.ax
 
-    def save(self, path, **kwargs):
+    def save(self, path: str, **kwargs: Any) -> tuple[Figure, Axes]:
         """
         Draw the Chart, write it to path, and return (Figure, Axes).
 
         kwargs go to Figure.savefig. bbox_inches defaults to "tight" because the
         Frame places the y label and tick labels outside the figure's left edge.
+
+        Args:
+            path (str): Destination file path to save the figure to.
+
+        Returns:
+            tuple: (Figure, Axes) of the saved figure.
+
         """
         self._render()
         kwargs.setdefault("bbox_inches", "tight")
         self.frame.fig.savefig(path, **kwargs)
         return self.frame.fig, self.frame.ax
 
-    def limit(self, x=None, y=None):
-        """Set axis limits as (min, max) pairs. Applied when the Chart is drawn."""
+    def limit(
+        self,
+        x: tuple[float, float] | None = None,
+        y: tuple[float, float] | None = None,
+    ) -> Self:
+        """
+        Set axis limits as (min, max) pairs. Applied when the Chart is drawn.
+
+        Args:
+            x (tuple[float, float], optional): (min, max) pair for the x axis. Optional.
+            y (tuple[float, float], optional): (min, max) pair for the y axis. Optional.
+
+        Returns:
+            Self: The chart, for method chaining.
+
+        """
         if x is not None:
             self._x_lim = tuple(x)
         if y is not None:
             self._y_lim = tuple(y)
         return self
 
-    def format_numbers(self, x=None, y=None):
-        """Format tick labels, e.g. '{:,.0f}'. Applied when the Chart is drawn."""
+    def format_numbers(
+        self,
+        x: str | None = None,
+        y: str | None = None,
+    ) -> Self:
+        """
+        Format tick labels, e.g. '{:,.0f}'. Applied when the Chart is drawn.
+
+        Args:
+            x (str, optional): Format string for the x axis tick labels, e.g.
+                "{:,.0f}". Optional.
+            y (str, optional): Format string for the y axis tick labels, e.g.
+                "{:,.0f}". Optional.
+
+        Returns:
+            Self: The chart, for method chaining.
+
+        """
         if x is not None:
             self._x_format = x
         if y is not None:
             self._y_format = y
         return self
 
-    def order_categories(self, categories):
-        """Draw categories in this order. Applied when the Chart is drawn."""
+    def order_categories(self, categories: list[str]) -> Self:
+        """
+        Draw categories in this order. Applied when the Chart is drawn.
+
+        Args:
+            categories (list[str]): Category values in the desired drawing order.
+
+        Returns:
+            Self: The chart, for method chaining.
+
+        """
         self._category_order = list(categories)
         return self
 
-    def _render(self):
-        """Draw Series (if any), then the Frame. Called by show and save."""
+    def _render(self) -> tuple[Figure, Axes]:
+        """
+        Draw Series (if any), then the Frame. Called by show and save.
+
+        Returns:
+            tuple: (Figure, Axes) of the drawn chart.
+
+        """
         self._clear_marks()
         self._draw_marks()
         self._apply_finish()
         return self.frame.build()
 
-    def _draw_marks(self):
-        """Draw Series onto the Axes. Frame-only Charts have nothing to draw."""
+    def _draw_marks(self) -> None:
+        """
+        Draw Series onto the Axes.
 
-    def _apply_finish(self):
+        Frame-only Charts have nothing to draw.
+        """
+
+    def _apply_finish(self) -> None:
+        """
+        Apply axis limits and number formats. Called by _render after drawing
+        the marks.
+        """
         ax = self.frame.ax
         if self._x_lim is not None:
             ax.set_xlim(*self._x_lim)
@@ -143,9 +217,10 @@ class Chart(ABC):
             ax.set_ylim(*self._y_lim)
         self._stylist.apply_number_format(ax, x=self._x_format, y=self._y_format)
 
-    def _clear_marks(self):
+    def _clear_marks(self) -> None:
         """
         Remove the legend and the marks of the previous draw, so drawing twice does not duplicate them.
+
         This scenario only occurs when a `show()` call is followed by `save()`.
         """
         ax = self.frame.ax
