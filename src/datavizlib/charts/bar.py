@@ -191,6 +191,26 @@ class BarChart(Chart):
 
     def _draw_marks(self):
         """Draw validated series, track their containers, and label the category axis."""
+        categories = self._validate_series_for_drawing()
+        categories, row_order = self._resolve_category_order(categories)
+        bar_width, gap = self._calculate_bar_geometry()
+        positions = np.arange(len(categories))
+
+        self._draw_bar_series(positions, row_order, bar_width, gap)
+
+        ax = self.frame.ax
+        if self._orientation == "vertical":
+            ax.set_xticks(positions, labels=categories)
+        else:
+            ax.set_yticks(positions, labels=categories)
+
+        ax.relim()
+        ax.autoscale_view()
+        if self._show_legend_if_labeled and any(item.label for item in self.series):
+            ax.legend(loc="best", frameon=False)
+
+    def _validate_series_for_drawing(self):
+        """Revalidate retained series and return their shared categories."""
         if not self.series:
             raise ValueError("No data added. Call add_data() first.")
 
@@ -204,7 +224,10 @@ class BarChart(Chart):
         categories = first.df[first.x].tolist()
         if any(item.df[item.x].tolist() != categories for item in self.series):
             raise ValueError("All bar series must share the same categories and order.")
+        return categories
 
+    def _resolve_category_order(self, categories):
+        """Return ordered categories and the corresponding source row indices."""
         # One row mapping keeps values and per-bar colors aligned without mutating data.
         row_order = np.arange(len(categories))
         if self._category_order is not None:
@@ -218,9 +241,10 @@ class BarChart(Chart):
                     "Category order must contain every category exactly once."
                 )
             categories = list(self._category_order)
+        return categories, row_order
 
-        ax = self.frame.ax
-        positions = np.arange(len(categories))
+    def _calculate_bar_geometry(self):
+        """Return bar width and gap for the current number of series."""
         n_series = len(self.series)
         gap = 0.0 if self._stacked else self._inner_gap * self._group_width
         total_gap = gap * (n_series - 1)
@@ -235,16 +259,21 @@ class BarChart(Chart):
             if self._stacked
             else (self._group_width - total_gap) / n_series
         )
-        # Separate baselines prevent negative segments from subtracting from positive stacks.
-        positive = np.zeros(len(categories))
-        negative = np.zeros(len(categories))
+        return bar_width, gap
 
-        for idx, item in enumerate(self.series):
+    def _draw_bar_series(self, positions, row_order, bar_width, gap):
+        """Draw grouped or stacked series and track their containers."""
+        ax = self.frame.ax
+        # Separate baselines prevent negative segments from subtracting from positive stacks.
+        positive = np.zeros(len(positions))
+        negative = np.zeros(len(positions))
+
+        for series_index, item in enumerate(self.series):
             values = item.df[item.y].iloc[row_order].to_numpy(dtype=float)
             baseline = (
                 np.where(values >= 0, positive, negative)
                 if self._stacked
-                else np.zeros(len(categories))
+                else np.zeros(len(positions))
             )
             color = item.color
             if isinstance(color, list):
@@ -255,7 +284,7 @@ class BarChart(Chart):
                 else positions
                 - self._group_width / 2
                 + bar_width / 2
-                + idx * (bar_width + gap)
+                + series_index * (bar_width + gap)
             )
             style = dict(
                 label=item.label,
@@ -271,17 +300,6 @@ class BarChart(Chart):
             if self._stacked:
                 positive += np.where(values >= 0, values, 0)
                 negative += np.where(values < 0, values, 0)
-
-        if self._orientation == "vertical":
-            ax.set_xticks(positions, labels=categories)
-        else:
-            ax.set_yticks(positions, labels=categories)
-
-        # Removed containers no longer contribute to the limits on a redraw.
-        ax.relim()
-        ax.autoscale_view()
-        if self._show_legend_if_labeled and any(item.label for item in self.series):
-            ax.legend(loc="best", frameon=False)
 
     @staticmethod
     def _validate_data(df, category, value):
