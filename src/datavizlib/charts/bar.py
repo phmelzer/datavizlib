@@ -41,6 +41,21 @@ class BarChart(Chart):
         Look requires no chrome. Category and value settings keep their meaning
         in either orientation.
         """
+        self._validate_inputs(orientation, group_width, inner_gap, stacked, kwargs)
+
+        x_label, y_label = (
+            (category_label, value_label)
+            if orientation == "vertical"
+            else (value_label, category_label)
+        )
+        super().__init__(x_label=x_label, y_label=y_label, **kwargs)
+        self._group_width = group_width
+        self._inner_gap = inner_gap
+        self._stacked = stacked
+        self._orientation = orientation
+
+    def _validate_inputs(self, orientation, group_width, inner_gap, stacked, kwargs):
+        """Validate bar chart configuration arguments."""
         if orientation not in ("vertical", "horizontal"):
             raise ValueError("orientation must be 'vertical' or 'horizontal'")
         if not self._is_finite_number(group_width) or not 0 < group_width <= 1.0:
@@ -57,16 +72,6 @@ class BarChart(Chart):
                 "Use category_label and value_label instead of x_label and y_label "
                 "for BarChart."
             )
-        x_label, y_label = (
-            (category_label, value_label)
-            if orientation == "vertical"
-            else (value_label, category_label)
-        )
-        super().__init__(x_label=x_label, y_label=y_label, **kwargs)
-        self._group_width = group_width
-        self._inner_gap = inner_gap
-        self._stacked = stacked
-        self._orientation = orientation
 
     def add_data(self, df, category, value, label=None, color=None, alpha=1.0):
         """
