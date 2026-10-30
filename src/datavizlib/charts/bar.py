@@ -12,18 +12,27 @@ class BarChart(Chart):
     def __init__(
         self,
         *,
+        title=None,
+        footnote=None,
+        subtitle=None,
+        look="explain",
+        show_legend_if_labeled=True,
         category_label=None,
         value_label=None,
         group_width=0.8,
         inner_gap=0.02,
         stacked=False,
         orientation="vertical",
-        **kwargs,
     ):
         """
         Initialize a bar chart with the same chrome and Looks as Chart.
 
         Args:
+            title: chart title, required for the explain Look
+            footnote: source or context note, required for the explain Look
+            subtitle: supporting chart text, required for the explain Look
+            look: "explain" (default) or "explore"
+            show_legend_if_labeled: display a legend if series labels are provided
             category_label: category-axis label, placed according to orientation
             value_label: numeric-axis label, placed according to orientation
             group_width: finite total width of each category group, greater
@@ -32,27 +41,33 @@ class BarChart(Chart):
                 ignored for stacked bars; gaps must leave room for positive-width bars
             stacked: stack series instead of grouping them
             orientation: "vertical" or "horizontal"
-            **kwargs: shared Chart constructor arguments, such as title,
-                subtitle, footnote, look, and show_legend_if_labeled
 
         The explain Look requires a title, subtitle, and footnote. The explore
         Look requires no chrome. Category and value settings keep their meaning
         in either orientation.
         """
-        self._validate_inputs(orientation, group_width, inner_gap, stacked, kwargs)
+        self._validate_inputs(orientation, group_width, inner_gap, stacked)
 
         x_label, y_label = (
             (category_label, value_label)
             if orientation == "vertical"
             else (value_label, category_label)
         )
-        super().__init__(x_label=x_label, y_label=y_label, **kwargs)
+        super().__init__(
+            title=title,
+            x_label=x_label,
+            y_label=y_label,
+            footnote=footnote,
+            subtitle=subtitle,
+            look=look,
+            show_legend_if_labeled=show_legend_if_labeled,
+        )
         self._group_width = group_width
         self._inner_gap = inner_gap
         self._stacked = stacked
         self._orientation = orientation
 
-    def _validate_inputs(self, orientation, group_width, inner_gap, stacked, kwargs):
+    def _validate_inputs(self, orientation, group_width, inner_gap, stacked):
         """Validate bar chart configuration arguments."""
         if orientation not in ("vertical", "horizontal"):
             raise ValueError("orientation must be 'vertical' or 'horizontal'")
@@ -64,12 +79,6 @@ class BarChart(Chart):
             raise ValueError("inner_gap must be a non-negative finite number")
         if not isinstance(stacked, bool):
             raise ValueError("stacked must be a boolean")
-
-        if "x_label" in kwargs or "y_label" in kwargs:
-            raise ValueError(
-                "Use category_label and value_label instead of x_label and y_label "
-                "for BarChart."
-            )
 
     def add_data(self, df, category, value, label=None, color=None, alpha=1.0):
         """
