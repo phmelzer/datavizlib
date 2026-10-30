@@ -1,6 +1,11 @@
+from collections.abc import Hashable, Iterable
+from typing import Literal, Self
+
 import numpy as np
 import pandas as pd
 from matplotlib.colors import is_color_like
+from matplotlib.typing import ColorType
+from numpy.typing import NDArray
 
 from datavizlib.chart import Chart
 from datavizlib.charts.series import Series, require_xy_columns, resolve_color
@@ -12,39 +17,42 @@ class BarChart(Chart):
     def __init__(
         self,
         *,
-        title=None,
-        footnote=None,
-        subtitle=None,
-        look="explain",
-        show_legend_if_labeled=True,
-        category_label=None,
-        value_label=None,
-        group_width=0.8,
-        inner_gap=0.02,
-        stacked=False,
-        orientation="vertical",
-    ):
+        title: str | None = None,
+        footnote: str | None = None,
+        subtitle: str | None = None,
+        look: Literal["explain", "explore"] = "explain",
+        show_legend_if_labeled: bool = True,
+        category_label: str | None = None,
+        value_label: str | None = None,
+        group_width: float = 0.8,
+        inner_gap: float = 0.02,
+        stacked: bool = False,
+        orientation: Literal["vertical", "horizontal"] = "vertical",
+    ) -> None:
         """
         Initialize a bar chart with the same chrome and Looks as Chart.
 
         Args:
-            title: chart title, required for the explain Look
-            footnote: source or context note, required for the explain Look
-            subtitle: supporting chart text, required for the explain Look
-            look: "explain" (default) or "explore"
-            show_legend_if_labeled: display a legend if series labels are provided
-            category_label: category-axis label, placed according to orientation
-            value_label: numeric-axis label, placed according to orientation
-            group_width: finite total width of each category group, greater
-                than 0 and at most 1.0
-            inner_gap: gap between grouped bars as a fraction of group width;
-                ignored for stacked bars; gaps must leave room for positive-width bars
-            stacked: stack series instead of grouping them
-            orientation: "vertical" or "horizontal"
+            title: Chart title, required for the explain Look.
+            footnote: Source or context note, required for the explain Look.
+            subtitle: Supporting chart text, required for the explain Look.
+            look: Presentation style, either "explain" or "explore".
+            show_legend_if_labeled: Display a legend for labeled series.
+            category_label: Category-axis label, placed according to orientation.
+            value_label: Numeric-axis label, placed according to orientation.
+            group_width: Finite category-group width, greater than 0 and at most 1.
+            inner_gap: Non-negative finite gap as a fraction of group width.
+                Must be valid even when stacked bars ignore its effect.
+                Available space for grouped bars is checked when drawn.
+            stacked: Stack series instead of grouping them.
+            orientation: Direction of the bars, "vertical" or "horizontal".
 
         The explain Look requires a title, subtitle, and footnote. The explore
         Look requires no chrome. Category and value settings keep their meaning
         in either orientation.
+
+        Raises:
+            ValueError: A setting is invalid or required chrome is missing.
         """
         self._validate_inputs(orientation, group_width, inner_gap, stacked)
 
@@ -67,8 +75,24 @@ class BarChart(Chart):
         self._stacked = stacked
         self._orientation = orientation
 
-    def _validate_inputs(self, orientation, group_width, inner_gap, stacked):
-        """Validate bar chart configuration arguments."""
+    def _validate_inputs(
+        self,
+        orientation: str,
+        group_width: float,
+        inner_gap: float,
+        stacked: bool,
+    ) -> None:
+        """Validate bar chart configuration arguments.
+
+        Args:
+            orientation: Direction of the bars, "vertical" or "horizontal".
+            group_width: Finite category-group width, greater than 0 and at most 1.
+            inner_gap: Non-negative finite gap as a fraction of group width.
+            stacked: Whether series are stacked instead of grouped.
+
+        Raises:
+            ValueError: Orientation, width, gap, or stacking is invalid.
+        """
         if orientation not in ("vertical", "horizontal"):
             raise ValueError("orientation must be 'vertical' or 'horizontal'")
         if not self._is_finite_number(group_width) or not 0 < group_width <= 1.0:
@@ -80,22 +104,36 @@ class BarChart(Chart):
         if not isinstance(stacked, bool):
             raise ValueError("stacked must be a boolean")
 
-    def add_data(self, df, category, value, label=None, color=None, alpha=1.0):
+    def add_data(
+        self,
+        df: pd.DataFrame,
+        category: Hashable,
+        value: Hashable,
+        label: str | None = None,
+        color: ColorType | list[ColorType] | None = None,
+        alpha: float = 1.0,
+    ) -> Self:
         """
         Add a bar series and return self for method chaining.
-
-        Args:
-            df: pandas DataFrame containing the data
-            category: column name for categories
-            value: column name for numeric values
-            label: optional legend label
-            color: one color, a list matching the rows, or None for the next
-                Theme palette color; chosen here and kept for later drawing
-            alpha: transparency from 0.0 to 1.0
 
         Data must be non-empty, with unique non-missing categories and finite
         real numeric values. All series must share the same categories and row
         order. DataFrames are retained by reference and revalidated when drawn.
+
+        Args:
+            df: Non-empty DataFrame with unique column names.
+            category: Column key for unique, non-missing, hashable categories.
+            value: Column key for finite real numeric values.
+            label: Optional legend label.
+            color: One Matplotlib color, a list matching the rows, or None for
+                the next Theme palette color. Resolved here and kept for drawing.
+            alpha: Finite transparency between 0 and 1, inclusive.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: Data, categories, colors, or transparency are invalid.
         """
         self._validate_data(df, category, value)
         if self.series:
@@ -118,8 +156,26 @@ class BarChart(Chart):
         self.series.append(Series(df, category, value, color, label=label, alpha=alpha))
         return self
 
-    def limit(self, x=None, y=None, *, value=None):
-        """Set numeric-axis limits with value=(min, max), in either orientation."""
+    def limit(
+        self,
+        x: None = None,
+        y: None = None,
+        *,
+        value: Iterable[float] | None = None,
+    ) -> Self:
+        """Set numeric-axis limits in either orientation.
+
+        Args:
+            x: Unsupported for bar charts; must remain None.
+            y: Unsupported for bar charts; must remain None.
+            value: Two finite bounds with min < max. None leaves limits unchanged.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: x or y is provided, or value is not a valid limit pair.
+        """
         if x is not None or y is not None:
             raise ValueError("Use limit(value=...) instead of x or y for BarChart.")
         if value is not None:
@@ -128,8 +184,27 @@ class BarChart(Chart):
             return super().limit(y=value)
         return super().limit(x=value)
 
-    def format_numbers(self, x=None, y=None, *, value=None):
-        """Format numeric-axis ticks with value='{:,.0f}', in either orientation."""
+    def format_numbers(
+        self,
+        x: None = None,
+        y: None = None,
+        *,
+        value: str | None = None,
+    ) -> Self:
+        """Set numeric-axis tick formatting in either orientation.
+
+        Args:
+            x: Unsupported for bar charts; must remain None.
+            y: Unsupported for bar charts; must remain None.
+            value: Non-empty format string such as "{:,.0f}". None leaves the
+                current format unchanged.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: x or y is provided, or value is an invalid format string.
+        """
         if x is not None or y is not None:
             raise ValueError(
                 "Use format_numbers(value=...) instead of x or y for BarChart."
@@ -145,18 +220,32 @@ class BarChart(Chart):
             return super().format_numbers(y=value)
         return super().format_numbers(x=value)
 
-    def highlight(self, categories, *, color, value=None):
+    def highlight(
+        self,
+        categories: Iterable[Hashable],
+        *,
+        color: ColorType,
+        value: Hashable | None = None,
+    ) -> Self:
         """
         Recolor selected bars in already-added series and return self.
 
-        categories: iterable of category values to highlight.
-        color: one matplotlib color applied to the selected bars.
-        value: value column selecting series; omitted means all series. If multiple
-            series use this column, all are selected.
-
         Other colors are unchanged. Highlights follow categories when reordered.
         Later calls override earlier highlights on overlapping selections.
-        Raises ValueError for empty, unknown, or invalid selections or colors.
+
+        Args:
+            categories: Non-empty iterable of existing category values, not a
+                string or bytes object.
+            color: One Matplotlib color applied to the selected bars.
+            value: Value-column key selecting series, or None for all series.
+                If multiple series use this column, all are selected.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: No data exists, a selection or color is invalid, or a
+                retained DataFrame no longer contains valid bar data.
         """
         if not self.series:
             raise ValueError("No data added. Call add_data() before highlight().")
@@ -198,8 +287,17 @@ class BarChart(Chart):
             item.color = colors
         return self
 
-    def _draw_marks(self):
-        """Draw validated series, track their containers, and label the category axis."""
+    def _draw_marks(self) -> None:
+        """Draw validated series, track containers, and finish the category axis.
+
+        Revalidate retained data, apply category ordering, calculate geometry,
+        and draw the bars. Set category ticks, refresh automatic axis limits,
+        and add a legend when labeled series and chart settings require one.
+
+        Raises:
+            ValueError: Series are missing or invalid, category ordering is
+                invalid, or grouped gaps leave no room for bars.
+        """
         categories = self._validate_series_for_drawing()
         categories, row_order = self._resolve_category_order(categories)
         bar_width, gap = self._calculate_bar_geometry()
@@ -218,8 +316,16 @@ class BarChart(Chart):
         if self._show_legend_if_labeled and any(item.label for item in self.series):
             ax.legend(loc="best", frameon=False)
 
-    def _validate_series_for_drawing(self):
-        """Revalidate retained series and return their shared categories."""
+    def _validate_series_for_drawing(self) -> list[Hashable]:
+        """Revalidate retained series before drawing.
+
+        Returns:
+            Shared category values in the source row order.
+
+        Raises:
+            ValueError: No series exist, retained data or per-bar color counts
+                are invalid, or series no longer share categories and row order.
+        """
         if not self.series:
             raise ValueError("No data added. Call add_data() first.")
 
@@ -235,8 +341,22 @@ class BarChart(Chart):
             raise ValueError("All bar series must share the same categories and order.")
         return categories
 
-    def _resolve_category_order(self, categories):
-        """Return ordered categories and the corresponding source row indices."""
+    def _resolve_category_order(
+        self, categories: list[Hashable]
+    ) -> tuple[list[Hashable], NDArray[np.intp]]:
+        """Resolve category ordering without changing retained DataFrames.
+
+        Args:
+            categories: Validated category values in the source row order.
+
+        Returns:
+            Display category values and source row indices in matching order.
+            Without an explicit category order, both preserve the source order.
+
+        Raises:
+            ValueError: An explicit order contains duplicates or does not contain
+                every source category exactly once.
+        """
         # One row mapping keeps values and per-bar colors aligned without mutating data.
         row_order = np.arange(len(categories))
         if self._category_order is not None:
@@ -252,8 +372,18 @@ class BarChart(Chart):
             categories = list(self._category_order)
         return categories, row_order
 
-    def _calculate_bar_geometry(self):
-        """Return bar width and gap for the current number of series."""
+    def _calculate_bar_geometry(self) -> tuple[float, float]:
+        """Calculate bar geometry for the current series.
+
+        Requires at least one series; the caller must check this precondition.
+
+        Returns:
+            Bar width and inter-series gap in category-axis units. Stacked bars
+            use the full group width and a zero gap.
+
+        Raises:
+            ValueError: Grouped gaps leave no positive width for bars.
+        """
         n_series = len(self.series)
         gap = 0.0 if self._stacked else self._inner_gap * self._group_width
         total_gap = gap * (n_series - 1)
@@ -270,8 +400,25 @@ class BarChart(Chart):
         )
         return bar_width, gap
 
-    def _draw_bar_series(self, positions, row_order, bar_width, gap):
-        """Draw grouped or stacked series and track their containers."""
+    def _draw_bar_series(
+        self,
+        positions: NDArray[np.intp],
+        row_order: NDArray[np.intp],
+        bar_width: float,
+        gap: float,
+    ) -> None:
+        """Draw prepared series and track their Matplotlib bar containers.
+
+        Expects validated series, ordering, and geometry. Values and per-bar
+        colors follow the same row mapping. Positive and negative stacked
+        values accumulate on separate baselines in either orientation.
+
+        Args:
+            positions: One category-axis center per displayed category.
+            row_order: Source row indices in display order.
+            bar_width: Width of each bar in category-axis units.
+            gap: Gap between grouped bars in category-axis units; zero for stacks.
+        """
         ax = self.frame.ax
         # Separate baselines prevent negative segments from subtracting from positive stacks.
         positive = np.zeros(len(positions))
@@ -311,8 +458,20 @@ class BarChart(Chart):
                 negative += np.where(values < 0, values, 0)
 
     @staticmethod
-    def _validate_data(df, category, value):
-        """Require unambiguous categories and finite real values without coercing input."""
+    def _validate_data(df: pd.DataFrame, category: Hashable, value: Hashable) -> None:
+        """Validate bar data without coercing or modifying the input.
+
+        Args:
+            df: Non-empty DataFrame with unique column names.
+            category: Column key for unique, non-missing, hashable categories.
+            value: Column key for finite real numeric values. Boolean, complex,
+                and non-numeric columns are rejected.
+
+        Raises:
+            ValueError: The input is not a DataFrame, required columns are absent,
+                column names are duplicated, data is empty, or category or value
+                data violates the requirements above.
+        """
         require_xy_columns(df, category, value)
         if not df.columns.is_unique:
             raise ValueError("DataFrame column names must be unique.")
