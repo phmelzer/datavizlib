@@ -1,5 +1,3 @@
-from numbers import Real
-
 import numpy as np
 import pandas as pd
 from matplotlib.colors import is_color_like
@@ -116,16 +114,7 @@ class BarChart(Chart):
         if x is not None or y is not None:
             raise ValueError("Use limit(value=...) instead of x or y for BarChart.")
         if value is not None:
-            try:
-                value = tuple(value)
-            except TypeError as error:
-                raise ValueError("value limits must be a (min, max) pair.") from error
-            if (
-                len(value) != 2
-                or not all(self._is_finite_number(bound) for bound in value)
-                or value[0] >= value[1]
-            ):
-                raise ValueError("value limits must be finite numbers with min < max.")
+            value = self._validate_limit(value, "value")
         if self._orientation == "vertical":
             return super().limit(y=value)
         return super().limit(x=value)
@@ -293,15 +282,6 @@ class BarChart(Chart):
         ax.autoscale_view()
         if self._show_legend_if_labeled and any(item.label for item in self.series):
             ax.legend(loc="best", frameon=False)
-
-    @staticmethod
-    def _is_finite_number(value):
-        """Accept finite real numeric settings, excluding Python and NumPy booleans."""
-        return (
-            isinstance(value, Real)
-            and not isinstance(value, (bool, np.bool_))
-            and np.isfinite(value)
-        )
 
     @staticmethod
     def _validate_data(df, category, value):
