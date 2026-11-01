@@ -1,3 +1,14 @@
+"""
+LineChart - a Chart that draws lines, for time series or continuous data.
+
+Supports per-line styling, end-of-line value labels, and emphasized points.
+"""
+
+from collections.abc import Iterable
+from typing import Self
+
+from pandas import DataFrame
+
 from datavizlib.chart import Chart
 from datavizlib.charts.series import Series, require_xy_columns, resolve_color
 
@@ -7,38 +18,42 @@ class LineChart(Chart):
 
     def add_data(
         self,
-        df,
-        x,
-        y,
-        linestyle="solid",
-        color=None,
-        linewidth=2,
-        marker=None,
-        markersize=6,
-        alpha=1.0,
-        label=None,
-    ):
+        df: DataFrame,
+        x: str,
+        y: str,
+        linestyle: str = "solid",
+        color: str | None = None,
+        linewidth: float = 2,
+        marker: str | None = None,
+        markersize: float = 6,
+        alpha: float = 1.0,
+        label: str | None = None,
+    ) -> Self:
         """
         Add a line to the chart.
 
         Colour is chosen here and kept for later drawing.
 
         Args:
-            df: pandas DataFrame containing the data
-            x: column name for x-axis
-            y: column name for y-axis
-            linestyle: line style - "solid", "dashed", "dotted", "dashdot" (default: "solid")
-            color: hex color code (e.g., "#FF0000") or None to take the next color
-                from the Theme palette (default: None)
-            linewidth: line thickness in points (default: 2)
-            marker: marker style - "o" (circle), "s" (square), "^" (triangle), "D" (diamond),
-                   "*" (star), "x" (X), "+" (plus), None (no marker) (default: None)
-            markersize: size of markers in points (default: 6)
-            alpha: transparency from 0.0 (invisible) to 1.0 (opaque) (default: 1.0)
-            label: label for legend (default: None, no legend entry)
+            df (DataFrame): pandas DataFrame containing the data.
+            x (str): Column name for the x axis.
+            y (str): Column name for the y axis.
+            linestyle (str): Line style: "solid", "dashed", "dotted", or
+                "dashdot" (default: "solid").
+            color (str, optional): Hex color code (e.g., "#FF0000"). If omitted,
+                takes the next color from the Theme palette.
+            linewidth (float): Line thickness in points (default: 2).
+            marker (str, optional): Marker style: "o" (circle), "s" (square),
+                "^" (triangle), "D" (diamond), "*" (star), "x" (X), "+" (plus).
+                If omitted, no marker is drawn.
+            markersize (float): Size of markers in points (default: 6).
+            alpha (float): Transparency from 0.0 (invisible) to 1.0 (opaque)
+                (default: 1.0).
+            label (str, optional): Legend label. If omitted, the line has no
+                legend entry.
 
         Returns:
-            self for method chaining
+            LineChart: self, for method chaining.
 
         Raises:
             ValueError: if df is not a DataFrame or missing required columns
@@ -61,7 +76,13 @@ class LineChart(Chart):
         )
         return self
 
-    def _draw_marks(self):
+    def _draw_marks(self) -> None:
+        """
+        Draw each Series as a line, with a legend if any Series has a label.
+
+        Raises:
+            ValueError: If no data was added.
+        """
         if not self.series:
             raise ValueError("No data added. Call add_data() first.")
 
@@ -86,28 +107,43 @@ class LineChart(Chart):
         if has_labels:
             ax.legend(loc="best", frameon=False)
 
-    def label_ends(self, fmt="{:.0f}"):
-        """Label the last value of each line. Applied when the Chart is drawn."""
+    def label_ends(self, fmt: str = "{:.0f}") -> Self:
+        """
+        Label the last value of each line. Applied when the Chart is drawn.
+
+        Args:
+            fmt (str): str.format template for the value (default: "{:.0f}").
+
+        Returns:
+            LineChart: self, for method chaining.
+        """
         self._end_label_fmt = fmt
         return self
 
-    def mark_points(self, at=None):
+    def mark_points(self, at: Iterable | None = None) -> Self:
         """
-        Emphasize selected points.
+        Emphasize selected points. Applied when the Chart is drawn.
 
-        at: x values to mark. If omitted, marks the last point of each Series.
+        Args:
+            at (Iterable, optional): x values to mark. If omitted, marks the
+                last point of each Series.
+
+        Returns:
+            LineChart: self, for method chaining.
         """
         self._mark_at = "ends" if at is None else list(at)
         return self
 
-    def _apply_finish(self):
+    def _apply_finish(self) -> None:
+        """Apply the base finishing steps, then end labels and marked points if requested."""
         super()._apply_finish()
         if self._end_label_fmt is not None:
             self._draw_end_labels()
         if self._mark_at is not None:
             self._draw_marked_points()
 
-    def _draw_end_labels(self):
+    def _draw_end_labels(self) -> None:
+        """Annotate the last value of each Series, in the Series color."""
         ax = self.frame.ax
         for item in self.series:
             x = item.df[item.x].iloc[-1]
@@ -123,7 +159,8 @@ class LineChart(Chart):
             )
             self._mark_artists.append(artist)
 
-    def _draw_marked_points(self):
+    def _draw_marked_points(self) -> None:
+        """Scatter emphasized points: the last point of each Series, or those at the chosen x values."""
         ax = self.frame.ax
         for item in self.series:
             x_col = item.df[item.x]
