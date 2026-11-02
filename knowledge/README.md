@@ -1,4 +1,4 @@
-# Documentation Knowledge System
+# Visualization Knowledge System
 
 ## Purpose
 
@@ -19,10 +19,10 @@ structure.
 
 | Category | Location | Retrieval question |
 | --- | --- | --- |
-| [Principles](principles/README.md) | `docs/principles/` | What approach should guide my judgment, why, and under what conditions? |
-| [Techniques](techniques/README.md) | `docs/techniques/` | What technique can I reuse here? |
-| [Checklists](checklists/README.md) | `docs/checklists/` | What must I check at this workflow moment? |
-| [Visualizations](visualizations/README.md) | `docs/visualizations/` | How should I choose and design a complete form of data communication? |
+| [Principles](principles/README.md) | `knowledge/principles/` | What approach should guide my judgment, why, and under what conditions? |
+| [Techniques](techniques/README.md) | `knowledge/techniques/` | What technique can I reuse here? |
+| [Checklists](checklists/README.md) | `knowledge/checklists/` | What must I check at this workflow moment? |
+| [Visualizations](visualizations/README.md) | `knowledge/visualizations/` | How should I choose and design a complete form of data communication? |
 
 ## Routing Knowledge
 
