@@ -6,8 +6,10 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 """
 
 from abc import ABC, abstractmethod
+from numbers import Real
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 from datavizlib.frame import Frame
 
@@ -26,6 +28,7 @@ class Chart(ABC):
         subtitle=None,
         *,
         look="explain",
+        show_legend_if_labeled=True,
     ):
         """
         Initialize chart with required elements.
@@ -37,6 +40,7 @@ class Chart(ABC):
             y_label (str, optional)
             footnote (str)
             look: "explain" (default) or "explore"
+            show_legend_if_labeled: display a legend if series labels are provided
 
         Raises:
             ValueError: If required parameters for the Look are missing.
@@ -52,6 +56,7 @@ class Chart(ABC):
             look=look,
         )
         self._stylist = self.frame.stylist
+        self._show_legend_if_labeled = show_legend_if_labeled
 
         self.series = []
         self._mark_artists = []
@@ -107,10 +112,36 @@ class Chart(ABC):
     def limit(self, x=None, y=None):
         """Set axis limits as (min, max) pairs. Applied when the Chart is drawn."""
         if x is not None:
-            self._x_lim = tuple(x)
+            self._x_lim = self._validate_limit(x, "x")
         if y is not None:
-            self._y_lim = tuple(y)
+            self._y_lim = self._validate_limit(y, "y")
         return self
+
+    @staticmethod
+    def _is_finite_number(value):
+        """Accept finite real numeric settings, excluding Python and NumPy booleans."""
+        return (
+            isinstance(value, Real)
+            and not isinstance(value, (bool, np.bool_))
+            and np.isfinite(value)
+        )
+
+    @classmethod
+    def _validate_limit(cls, limits, axis_name):
+        """Require a finite, ascending (min, max) pair for an axis."""
+        try:
+            limits = tuple(limits)
+        except TypeError as error:
+            raise ValueError(f"{axis_name} limits must be a (min, max) pair.") from error
+        if (
+            len(limits) != 2
+            or not all(cls._is_finite_number(bound) for bound in limits)
+            or limits[0] >= limits[1]
+        ):
+            raise ValueError(
+                f"{axis_name} limits must be finite numbers with min < max."
+            )
+        return limits
 
     def format_numbers(self, x=None, y=None):
         """Format tick labels, e.g. '{:,.0f}'. Applied when the Chart is drawn."""
