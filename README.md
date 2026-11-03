@@ -26,8 +26,12 @@ pip install datavizlib
 Or install locally for development from a cloned repository:
 
 ```bash
-pip install -e .
+uv sync
 ```
+
+`uv sync` installs the package in editable mode along with the dev tools
+(pytest, pre-commit, Jupyter). With pip 25.1 or newer, use
+`pip install -e . --group dev` instead.
 
 ## Quick Start
 

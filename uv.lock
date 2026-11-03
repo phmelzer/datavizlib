@@ -509,23 +509,31 @@ wheels = [
 
 [[package]]
 name = "datavizlib"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "jupyter" },
     { name = "matplotlib" },
-    { name = "nb-clean" },
     { name = "pandas" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "jupyter" },
+    { name = "nb-clean" },
     { name = "pre-commit" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "jupyter", specifier = ">=1.1.1" },
     { name = "matplotlib", specifier = ">=3.8" },
-    { name = "nb-clean", specifier = ">=4.0.1" },
     { name = "pandas", specifier = ">=2.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "jupyter", specifier = ">=1.1.1" },
+    { name = "nb-clean", specifier = ">=4.0.1" },
     { name = "pre-commit", specifier = ">=4.7.0" },
     { name = "pytest", specifier = ">=9.1.1" },
 ]
