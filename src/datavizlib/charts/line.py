@@ -104,7 +104,7 @@ class LineChart(Chart):
             )
             self._mark_artists.extend(plotted)
 
-        if has_labels:
+        if self._show_legend_if_labeled and has_labels:
             ax.legend(loc="best", frameon=False)
 
     def label_ends(self, fmt: str = "{:.0f}") -> Self:
