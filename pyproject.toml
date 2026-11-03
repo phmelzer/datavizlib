@@ -1,8 +1,8 @@
 [project]
 name = "datavizlib"
-version = "0.2.0"
+version = "1.0.0"
 authors = [
-    {name = "Philipp Melzer", email = "philipp.melzer@icloud.com"},
+    {name = "Philipp Melzer", email = "philipp.melzer@outlook.com"},
     {name = "Tejas Kale", email = "kaletejas2006@gmail.com"}
 ]
 description = "Opinionated matplotlib-based library for clean, presentation-ready charts and visual storytelling."
