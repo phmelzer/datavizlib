@@ -1,4 +1,10 @@
-"""Named non-data settings. A Look picks a default Theme."""
+"""
+Theme - named non-data settings: palette, font sizes, colors, and spines.
+
+A Look ("explain" or "explore") picks a default Theme. A Stylist applies it.
+"""
+
+from collections.abc import Iterable, Mapping
 
 ALDI_PALETTE = (
     "#00005F",  # Navy
@@ -11,20 +17,39 @@ ALDI_PALETTE = (
 
 
 class Theme:
+    """Holds the non-data settings a Stylist applies to a Frame or Chart."""
+
     def __init__(
         self,
-        name,
-        palette,
-        font_sizes,
-        axis_grey,
-        title_color,
-        subtitle_color,
-        footnote_color,
-        spine_top=False,
-        spine_right=False,
-        spine_left=True,
-        spine_bottom=True,
-    ):
+        name: str,
+        palette: Iterable[str],
+        font_sizes: Mapping[str, float],
+        axis_grey: str,
+        title_color: str,
+        subtitle_color: str,
+        footnote_color: str,
+        spine_top: bool = False,
+        spine_right: bool = False,
+        spine_left: bool = True,
+        spine_bottom: bool = True,
+    ) -> None:
+        """
+        Initialize the Theme.
+
+        Args:
+            name (str): Theme name, e.g. "explain".
+            palette (Iterable[str]): Hex colors, taken in order for new series.
+            font_sizes (Mapping[str, float]): Font sizes in points, keyed by
+                "title", "subtitle", "axis_label", "tick_label", and "footnote".
+            axis_grey (str): Hex color for spines, ticks, and axis labels.
+            title_color (str): Hex color for the title.
+            subtitle_color (str): Hex color for the subtitle.
+            footnote_color (str): Hex color for the footnote.
+            spine_top (bool): Show the top spine (default: False).
+            spine_right (bool): Show the right spine (default: False).
+            spine_left (bool): Show the left spine (default: True).
+            spine_bottom (bool): Show the bottom spine (default: True).
+        """
         self.name = name
         self.palette = tuple(palette)
         self.font_sizes = dict(font_sizes)
@@ -70,7 +95,7 @@ EXPLORE_THEME = Theme(
     footnote_color="#808080",
 )
 
-THEMES_BY_LOOK = {
+THEMES_BY_LOOK: dict[str, Theme] = {
     "explain": EXPLAIN_THEME,
     "explore": EXPLORE_THEME,
 }

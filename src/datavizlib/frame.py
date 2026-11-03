@@ -9,6 +9,8 @@ and clarity. Usable standalone, with no data or series lifecycle attached.
 """
 
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.transforms import Bbox
 
 from datavizlib.stylist import Stylist
@@ -20,26 +22,29 @@ class Frame:
 
     def __init__(
         self,
-        title=None,
-        x_label=None,
-        y_label=None,
-        footnote=None,
-        subtitle=None,
+        title: str | None = None,
+        x_label: str | None = None,
+        y_label: str | None = None,
+        footnote: str | None = None,
+        subtitle: str | None = None,
         *,
-        look="explain",
-        stylist=None,
-    ):
+        look: str = "explain",
+        stylist: Stylist | None = None,
+    ) -> None:
         """
         Initialize the Frame with its chrome elements.
 
         Args:
-            title (str)
-            subtitle (str, optional in exploration Look)
-            x_label (str, optional)
-            y_label (str, optional)
-            footnote (str)
-            look: "explain" (default) or "explore"
-            stylist (Stylist, optional): shared Stylist to apply. Defaults to
+            title (str, optional): Chart title. Required for the "explain" Look.
+            subtitle (str, optional): Chart subtitle. Required for the "explain"
+                Look; optional in the "explore" Look.
+            x_label (str, optional): Label for the x axis. Optional.
+            y_label (str, optional): Label for the y axis. Optional.
+            footnote (str, optional): Footnote, e.g. data source. Required for
+                the "explain" Look.
+            look (str): The Look to build the chart with: "explain" (default) or
+                "explore".
+            stylist (Stylist, optional): Shared Stylist to apply. Defaults to
                 a new Stylist built from the Theme for `look`.
 
         Raises:
@@ -64,11 +69,34 @@ class Frame:
         self._footnote_artist = None
 
     @property
-    def look(self):
+    def look(self) -> str:
+        """Return the Look ("explain" or "explore") the Frame was built with."""
         return self._look
 
-    def _validate_inputs(self, title, x_label, y_label, footnote, subtitle, look):
-        """Ensure required elements for the Look are provided."""
+    def _validate_inputs(
+        self,
+        title: str | None,
+        x_label: str | None,
+        y_label: str | None,
+        footnote: str | None,
+        subtitle: str | None,
+        look: str,
+    ) -> None:
+        """
+        Ensure required elements for the Look are provided.
+
+        Args:
+            title (str, optional): Chart title.
+            x_label (str, optional): Label for the x axis.
+            y_label (str, optional): Label for the y axis.
+            footnote (str, optional): Footnote, e.g. data source.
+            subtitle (str, optional): Chart subtitle.
+            look (str): The Look to build the chart with: "explain" (default) or
+                "explore".
+
+        Raises:
+            ValueError: If required parameters for the Look are missing.
+        """
         if look not in ("explain", "explore"):
             raise ValueError("look must be 'explain' or 'explore'")
         if look == "explore":
@@ -80,7 +108,7 @@ class Frame:
         if not footnote:
             raise ValueError("footnote is required")
 
-    def _configure_layout(self):
+    def _configure_layout(self) -> None:
         """
         Configure layout with intentional white space.
 
@@ -107,7 +135,7 @@ class Frame:
             bottom=bottom_margin,
         )
 
-    def build(self):
+    def build(self) -> tuple[Figure, Axes]:
         """
         Assemble the Frame with no data.
 
@@ -147,14 +175,15 @@ class Frame:
 
         return self.fig, self.ax
 
-    def _remove_chrome(self):
+    def _remove_chrome(self) -> None:
+        """Remove the title, subtitle, and footnote artists before rebuilding."""
         for attr in ("_title_artist", "_subtitle_artist", "_footnote_artist"):
             artist = getattr(self, attr)
             if artist is not None:
                 artist.remove()
                 setattr(self, attr, None)
 
-    def _add_axis_labels(self):
+    def _add_axis_labels(self) -> None:
         """
         Add axis labels.
 
@@ -183,7 +212,7 @@ class Frame:
             )
             self.ax.yaxis.label.set_color(style["color"])
 
-    def _align_y_label_to_tick(self):
+    def _align_y_label_to_tick(self) -> None:
         """
         Align y-label top with the top of the y-axis.
 
@@ -205,7 +234,7 @@ class Frame:
         shift = 1.0 - bbox_axes.y1
         self.ax.yaxis.set_label_coords(-0.10, ref_y + shift)
 
-    def _align_x_label_to_tick(self):
+    def _align_x_label_to_tick(self) -> None:
         """
         Align x-label left with the start of the x-axis.
 
@@ -227,7 +256,7 @@ class Frame:
         shift = 0.0 - bbox_axes.x0
         self.ax.xaxis.set_label_coords(ref_x + shift, -0.10)
 
-    def _get_ylabel_bbox(self):
+    def _get_ylabel_bbox(self) -> dict[str, float]:
         """
         Get the bounding box (figure coordinates) of the leftmost y-axis content.
 
@@ -236,6 +265,10 @@ class Frame:
         the y tick labels (e.g. category names on a horizontal bar chart). This
         lets titles/subtitles left-align to the leftmost visible axis content
         regardless of whether a y-label was provided.
+
+        Returns:
+            dict: Bounding box with keys "x0", "x1", "y0", "y1", "width", and
+                "height" in figure coordinates.
         """
         renderer = self.fig._get_renderer()
 
@@ -280,7 +313,7 @@ class Frame:
             "height": bbox_fig.height,
         }
 
-    def _add_title(self):
+    def _add_title(self) -> None:
         """
         Add main title.
 
@@ -303,7 +336,7 @@ class Frame:
             **self.stylist.title_style(),
         )
 
-    def _add_subtitle(self):
+    def _add_subtitle(self) -> None:
         """
         Add subtitle below title.
 
@@ -323,7 +356,7 @@ class Frame:
             **self.stylist.subtitle_style(),
         )
 
-    def _add_footnote(self):
+    def _add_footnote(self) -> None:
         """
         Add footnote below chart.
 
