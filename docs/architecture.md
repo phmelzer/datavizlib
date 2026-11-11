@@ -11,16 +11,40 @@ types focused on their data while sharing consistent presentation behavior.
 | `LineChart` / `BarChart` | Chart-specific validation, marks, and finishing behavior. | [line.py](../src/datavizlib/charts/line.py), [bar.py](../src/datavizlib/charts/bar.py) |
 | `Series` | Stores a DataFrame reference, column keys, resolved color, label, and mark-specific styles. | [series.py](../src/datavizlib/charts/series.py) |
 | `Frame` | Owns the Matplotlib figure and axes and arranges chart text, axis labels, and surrounding structure. | [frame.py](../src/datavizlib/frame.py) |
-| `Stylist` | Applies theme settings to spines, ticks, and text, and creates number formatters. | [stylist.py](../src/datavizlib/stylist.py) |
-| `Theme` | Holds non-data settings such as the palette, font sizes, text colors, and spine visibility. | [theme.py](../src/datavizlib/theme.py) |
+| `Stylist` | Applies theme backgrounds, spines, tick/legend fonts, and text styles, and creates number formatters. | [stylist.py](../src/datavizlib/stylist.py) |
+| `Theme` | Defines semantic data colors, backgrounds, typography, and spine visibility. | [theme.py](../src/datavizlib/theme.py) |
 
 `LineChart` and `BarChart` inherit from `Chart`. Each chart creates a `Frame` and
-shares that frame's `Stylist`. The stylist uses the theme selected by the look.
+shares that frame's `Stylist`. Both chart constructors accept `theme=None`:
+the stylist uses the supplied theme, or the look's built-in theme when omitted.
+`chart.theme` exposes the resolved theme as a read-only property.
 Series are stored on the chart; Matplotlib objects belong to its frame.
 
 The `look` selects required chart text and a default theme: `explain` requires a
 title, subtitle, and footnote; `explore` makes them optional. `Theme` holds the
-style values; `Stylist` applies them.
+style values; `Stylist` applies them. Supplying a custom theme never changes the
+look's required text, and explore never replaces a custom theme's colors.
+
+Theme color values are declared once as named constants, then assigned to visual
+roles. Users can override roles independently. Themes do not select data,
+emphasis, text content, or layout. Font sizes are explicit keyword-only settings
+(`title_size`, `subtitle_size`, `axis_label_size`, `tick_label_size`, and
+`footnote_size`) with defaults in the class. Named themes override only their
+intentional differences.
+
+Both built-ins use a single neutral data color. Series use `data_color` unless
+an explicit color is supplied; themes do not contain a cycling palette.
+Their defaults share just four color constants: grey, blue, black, and white.
+Explore uses grey for every foreground role. Explain uses grey for data, axes,
+ticks, subtitle, and footnote, with blue highlights and a black title. Both have
+white backgrounds and no separate muted-data role. Custom themes can still
+override each role independently.
+Bar highlighting resolves an omitted or None color from the chart's shared
+stylist theme. Explicit highlight colors override the theme and leave unselected
+bars unchanged. `Frame.build()` applies figure/axes backgrounds and styles
+titles, supporting text, labels, ticks, offsets, and legends with the theme's
+font family. Line end labels use the same family. Rendering and saving share the
+same styling path; explicit Matplotlib export overrides remain supported.
 
 ## Chart lifecycle
 

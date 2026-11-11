@@ -10,6 +10,7 @@ import pytest
 from matplotlib.colors import to_hex
 from matplotlib.ticker import FuncFormatter, StrMethodFormatter
 
+from datavizlib.frame import Frame
 from datavizlib.stylist import Stylist
 from datavizlib.theme import EXPLAIN_THEME, Theme
 
@@ -34,18 +35,16 @@ class TestStylistInit:
 
         assert stylist.theme is EXPLAIN_THEME
 
-    def test_color_palette_is_list_copy_of_theme_palette(self):
+    def test_default_data_color_comes_from_theme(self):
         stylist = Stylist(EXPLAIN_THEME)
 
-        assert stylist.color_palette == list(EXPLAIN_THEME.palette)
-        assert isinstance(stylist.color_palette, list)
+        assert stylist.data_color == EXPLAIN_THEME.data_color
 
-    def test_mutating_color_palette_does_not_change_theme(self):
-        stylist = Stylist(EXPLAIN_THEME)
+    def test_custom_data_color_comes_from_theme(self):
+        theme = Theme(name="custom", data_color="#123456")
+        stylist = Stylist(theme)
 
-        stylist.color_palette.append("#123456")
-
-        assert "#123456" not in EXPLAIN_THEME.palette
+        assert stylist.data_color == "#123456"
 
 
 class TestStylistStyleSpines:
@@ -62,9 +61,8 @@ class TestStylistStyleSpines:
     def test_custom_theme_visibility_is_applied(self, ax):
         theme = Theme(
             name="custom",
-            palette=("#000000",),
-            font_sizes={},
-            axis_grey="#111111",
+            data_color="#000000",
+            axis_color="#111111",
             title_color="#000000",
             subtitle_color="#000000",
             footnote_color="#000000",
@@ -81,11 +79,11 @@ class TestStylistStyleSpines:
         assert not ax.spines["left"].get_visible()
         assert not ax.spines["bottom"].get_visible()
 
-    def test_all_spines_use_axis_grey(self, stylist, ax):
+    def test_all_spines_use_axis_color(self, stylist, ax):
         stylist.style_spines(ax)
 
         for spine in ax.spines.values():
-            assert to_hex(spine.get_edgecolor()) == EXPLAIN_THEME.axis_grey.lower()
+            assert to_hex(spine.get_edgecolor()) == EXPLAIN_THEME.axis_color.lower()
 
 
 class TestStylistStyleTicks:
@@ -98,34 +96,72 @@ class TestStylistStyleTicks:
 
         for axis in (ax.xaxis, ax.yaxis):
             tick = axis.get_major_ticks()[0]
-            assert tick.label1.get_fontsize() == EXPLAIN_THEME.font_sizes["tick_label"]
-            assert to_hex(tick.label1.get_color()) == EXPLAIN_THEME.axis_grey.lower()
+            assert tick.label1.get_fontsize() == EXPLAIN_THEME.tick_label_size
+            assert to_hex(tick.label1.get_color()) == EXPLAIN_THEME.axis_color.lower()
 
 
 class TestStylistTextStyles:
     """Unit tests for the Stylist label/title/subtitle/footnote style methods."""
 
+    def test_custom_font_sizes_are_applied_to_frame_text_and_ticks(self):
+        theme = Theme(
+            name="custom",
+            title_size=18.5,
+            subtitle_size=12.5,
+            axis_label_size=11.5,
+            tick_label_size=9.5,
+            footnote_size=7.5,
+        )
+        frame = Frame(
+            title="Title",
+            subtitle="Subtitle",
+            footnote="Source",
+            x_label="X",
+            y_label="Y",
+            stylist=Stylist(theme),
+        )
+        try:
+            fig, ax = frame.build()
+
+            assert {text.get_text(): text.get_fontsize() for text in fig.texts} == {
+                "Title": 18.5,
+                "Subtitle": 12.5,
+                "Source": 7.5,
+            }
+            assert ax.xaxis.label.get_fontsize() == 11.5
+            assert ax.yaxis.label.get_fontsize() == 11.5
+            assert all(
+                label.get_fontsize() == 9.5
+                for label in ax.get_xticklabels() + ax.get_yticklabels()
+            )
+        finally:
+            plt.close(frame.fig)
+
     def test_axis_label_style(self, stylist):
         assert stylist.axis_label_style() == {
-            "fontsize": EXPLAIN_THEME.font_sizes["axis_label"],
-            "color": EXPLAIN_THEME.axis_grey,
+            "fontsize": EXPLAIN_THEME.axis_label_size,
+            "fontfamily": EXPLAIN_THEME.font_family,
+            "color": EXPLAIN_THEME.axis_color,
         }
 
     def test_title_style(self, stylist):
         assert stylist.title_style() == {
-            "fontsize": EXPLAIN_THEME.font_sizes["title"],
+            "fontsize": EXPLAIN_THEME.title_size,
+            "fontfamily": EXPLAIN_THEME.font_family,
             "color": EXPLAIN_THEME.title_color,
         }
 
     def test_subtitle_style(self, stylist):
         assert stylist.subtitle_style() == {
-            "fontsize": EXPLAIN_THEME.font_sizes["subtitle"],
+            "fontsize": EXPLAIN_THEME.subtitle_size,
+            "fontfamily": EXPLAIN_THEME.font_family,
             "color": EXPLAIN_THEME.subtitle_color,
         }
 
     def test_footnote_style(self, stylist):
         assert stylist.footnote_style() == {
-            "fontsize": EXPLAIN_THEME.font_sizes["footnote"],
+            "fontsize": EXPLAIN_THEME.footnote_size,
+            "fontfamily": EXPLAIN_THEME.font_family,
             "color": EXPLAIN_THEME.footnote_color,
         }
 

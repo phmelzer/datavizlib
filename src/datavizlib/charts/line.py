@@ -41,7 +41,7 @@ class LineChart(Chart):
             linestyle (str): Line style: "solid", "dashed", "dotted", or
                 "dashdot" (default: "solid").
             color (str, optional): Hex color code (e.g., "#FF0000"). If omitted,
-                takes the next color from the Theme palette.
+                uses the Theme's data_color.
             linewidth (float): Line thickness in points (default: 2).
             marker (str, optional): Marker style: "o" (circle), "s" (square),
                 "^" (triangle), "D" (diamond), "*" (star), "x" (X), "+" (plus).
@@ -59,7 +59,7 @@ class LineChart(Chart):
             ValueError: if df is not a DataFrame or missing required columns
         """
         require_xy_columns(df, x, y)
-        color = resolve_color(color, self._stylist.color_palette, len(self.series))
+        color = resolve_color(color, self._stylist.data_color)
         self.series.append(
             Series(
                 df,
@@ -154,6 +154,8 @@ class LineChart(Chart):
                 xytext=(6, 0),
                 textcoords="offset points",
                 color=item.color if isinstance(item.color, str) else None,
+                fontfamily=self.theme.font_family,
+                fontsize=self.theme.tick_label_size,
                 va="center",
                 clip_on=False,
             )
