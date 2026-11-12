@@ -9,7 +9,6 @@ from numbers import Real
 
 from matplotlib.colors import is_color_like
 
-
 # SWD-inspired defaults, not an official book theme.
 GREY = "#7F7F7F"
 BLUE = "#4472C4"
@@ -42,13 +41,6 @@ class Theme:
         both the title and highlight to grey, avoiding default color emphasis
         before the author has chosen an explanatory message. Custom themes
         can override each role independently to suit their audience and tone.
-
-    These choices follow Cole Nussbaumer Knaflic's Storytelling with Data
-    principle of using color sparingly and purposefully. The role assignments
-    are library design choices, not an official theme from the book.
-    See:
-        https://www.storytellingwithdata.com/blog/2015/03/the-biggest-bang-for-your-buck
-        https://www.storytellingwithdata.com/blog/2014/03/color-considerations-with-dark
     """
 
     def __init__(
