@@ -220,10 +220,11 @@ class Frame:
         improving scanability and reducing unnecessary eye movement.
         """
         renderer = self.fig._get_renderer()
+        x = self._y_label_x(renderer)
 
         # Place at a known reference point to measure offset
         ref_y = 0.5
-        self.ax.yaxis.set_label_coords(-0.10, ref_y)
+        self.ax.yaxis.set_label_coords(x, ref_y)
         self.fig.draw_without_rendering()
 
         # Measure where the top of the label ended up in axes coords
@@ -232,7 +233,28 @@ class Frame:
 
         # Shift so the label's top (y1) aligns with axis top (1.0)
         shift = 1.0 - bbox_axes.y1
-        self.ax.yaxis.set_label_coords(-0.10, ref_y + shift)
+        self.ax.yaxis.set_label_coords(x, ref_y + shift)
+
+    def _y_label_x(self, renderer) -> float:
+        """
+        Return the y-label's x position in axes coordinates.
+
+        Defaults to -0.10, and moves further left when the widest y tick
+        label would otherwise overlap the y-label, keeping the axis labelpad
+        between them.
+        """
+        tick_extents = [
+            t.get_window_extent(renderer=renderer)
+            for t in self.ax.get_yticklabels()
+            if t.get_text()
+        ]
+        if not tick_extents:
+            return -0.10
+        label_width = self.ax.yaxis.label.get_window_extent(renderer=renderer).width
+        pad = self.ax.yaxis.labelpad * self.fig.dpi / 72
+        left = min(b.x0 for b in tick_extents) - pad - label_width
+        x, _ = self.ax.transAxes.inverted().transform((left, 0))
+        return min(-0.10, x)
 
     def _align_x_label_to_tick(self) -> None:
         """

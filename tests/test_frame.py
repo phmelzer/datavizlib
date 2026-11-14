@@ -2,6 +2,7 @@
 """Lean tests for Frame class."""
 
 import pytest
+from matplotlib.ticker import StrMethodFormatter
 
 from datavizlib.frame import Frame
 from datavizlib.stylist import Stylist
@@ -374,6 +375,53 @@ class TestFrameAlignYLabelToTick:
         bbox_axes = frame.ax.yaxis.label.get_window_extent(renderer=renderer).transformed(frame.ax.transAxes.inverted())
 
         assert bbox_axes.y1 == pytest.approx(1.0, abs=1e-6)
+
+    @staticmethod
+    def _build_with_y_ticks(ymax, fmt, figsize=None):
+        frame = Frame(
+            title="Title",
+            subtitle="Subtitle",
+            x_label="X",
+            y_label="Number of project hours",
+            footnote="Footnote",
+        )
+        if figsize:
+            frame.fig.set_size_inches(*figsize)
+        frame.ax.set_ylim(0, ymax)
+        frame.ax.yaxis.set_major_formatter(StrMethodFormatter(fmt))
+        frame.build()
+        return frame
+
+    @staticmethod
+    def _label_to_ticks_gap_px(frame):
+        renderer = frame.fig._get_renderer()
+        label = frame.ax.yaxis.label.get_window_extent(renderer=renderer)
+        tick_x0 = min(
+            t.get_window_extent(renderer=renderer).x0
+            for t in frame.ax.get_yticklabels()
+            if t.get_text()
+        )
+        return tick_x0 - label.x1
+
+    @pytest.mark.parametrize(
+        "ymax, fmt, figsize",
+        [
+            (300_000, "{x:.0f}", None),
+            (50_000, "{x:,.0f}", None),
+            (300_000, "{x:,.2f}", None),
+            (50_000, "{x:,.0f}", (4, 4.8)),
+        ],
+        ids=["six-digit", "comma-five-digit", "comma-two-decimals", "narrow-figure"],
+    )
+    def test_align_y_label_clears_wide_tick_labels(self, ymax, fmt, figsize):
+        frame = self._build_with_y_ticks(ymax, fmt, figsize)
+
+        assert self._label_to_ticks_gap_px(frame) > 0
+
+    def test_align_y_label_keeps_default_offset_when_ticks_fit(self):
+        frame = self._build_with_y_ticks(3, "{x:.1f}")
+
+        assert frame.ax.yaxis.label.get_position()[0] == pytest.approx(-0.10)
 
 
 class TestFrameRemoveChrome:
