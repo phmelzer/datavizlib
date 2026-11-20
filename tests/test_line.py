@@ -48,13 +48,14 @@ class TestLineChartAddData:
     def test_add_data_returns_self_for_chaining(self, chart, df):
         assert chart.add_data(df, x="year", y="sales") is chart
 
-    def test_add_data_cycles_palette_for_default_colors(self, chart, df):
-        palette = chart._stylist.color_palette
-
+    def test_add_data_uses_the_same_default_color_for_all_series(self, chart, df):
         chart.add_data(df, x="year", y="sales")
         chart.add_data(df, x="year", y="sales")
 
-        assert [item.color for item in chart.series] == palette[:2]
+        assert [item.color for item in chart.series] == [
+            chart._stylist.theme.data_color,
+            chart._stylist.theme.data_color,
+        ]
 
     def test_add_data_keeps_explicit_color(self, chart, df):
         chart.add_data(df, x="year", y="sales", color="#FF0000")

@@ -146,6 +146,7 @@ class Frame:
             tuple: (Figure, Axes)
         """
         self._remove_chrome()
+        self.stylist.style_backgrounds(self.fig, self.ax)
 
         # Remove unnecessary spines for better readability
         self.stylist.style_spines(self.ax)
@@ -155,6 +156,7 @@ class Frame:
 
         # Style tick labels
         self.stylist.style_ticks(self.ax)
+        self.stylist.style_legend(self.ax)
 
         # Force layout calculation
         self.fig.draw_without_rendering()

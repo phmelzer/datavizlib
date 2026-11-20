@@ -8,6 +8,7 @@ so drawing code asks the Stylist for styling instead of reading Theme fields.
 from collections.abc import Callable
 
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, StrMethodFormatter
 
 from datavizlib.theme import Theme
@@ -24,7 +25,12 @@ class Stylist:
             theme (Theme): The Theme whose settings are applied.
         """
         self.theme = theme
-        self.color_palette = list(theme.palette)
+        self.data_color = theme.data_color
+
+    def style_backgrounds(self, fig: Figure, ax: Axes) -> None:
+        """Apply separate figure and plotting-area backgrounds."""
+        fig.set_facecolor(self.theme.figure_background)
+        ax.set_facecolor(self.theme.axes_background)
 
     def style_spines(self, ax: Axes) -> None:
         """
@@ -39,7 +45,7 @@ class Stylist:
         ax.spines["left"].set_visible(theme.spine_left)
         ax.spines["bottom"].set_visible(theme.spine_bottom)
         for spine in ax.spines.values():
-            spine.set_color(theme.axis_grey)
+            spine.set_color(theme.axis_color)
 
     def style_ticks(self, ax: Axes) -> None:
         """
@@ -50,45 +56,76 @@ class Stylist:
         """
         ax.tick_params(
             axis="both",
-            colors=self.theme.axis_grey,
-            labelsize=self.theme.font_sizes["tick_label"],
+            colors=self.theme.axis_color,
+            labelsize=self.theme.tick_label_size,
+            labelfontfamily=self.theme.font_family,
         )
+        for axis in (ax.xaxis, ax.yaxis):
+            offset = axis.get_offset_text()
+            offset.set_fontfamily(self.theme.font_family)
+            offset.set_fontsize(self.theme.tick_label_size)
+            offset.set_color(self.theme.axis_color)
+
+    def style_legend(self, ax: Axes) -> None:
+        """Style existing legend text as supporting chart text."""
+        legend = ax.get_legend()
+        if legend is not None:
+            for text in [*legend.get_texts(), legend.get_title()]:
+                text.set_fontfamily(self.theme.font_family)
+                text.set_fontsize(self.theme.tick_label_size)
+                text.set_color(self.theme.axis_color)
 
     def axis_label_style(self) -> dict[str, float | str]:
         """
         Return text keyword arguments for axis labels.
 
         Returns:
-            dict: "fontsize" and "color", ready to pass to matplotlib text calls.
+            dict: Font size, family, and color for matplotlib text calls.
         """
-        return {"fontsize": self.theme.font_sizes["axis_label"], "color": self.theme.axis_grey}
+        return {
+            "fontsize": self.theme.axis_label_size,
+            "fontfamily": self.theme.font_family,
+            "color": self.theme.axis_color,
+        }
 
     def title_style(self) -> dict[str, float | str]:
         """
         Return text keyword arguments for the title.
 
         Returns:
-            dict: "fontsize" and "color", ready to pass to matplotlib text calls.
+            dict: Font size, family, and color for matplotlib text calls.
         """
-        return {"fontsize": self.theme.font_sizes["title"], "color": self.theme.title_color}
+        return {
+            "fontsize": self.theme.title_size,
+            "fontfamily": self.theme.font_family,
+            "color": self.theme.title_color,
+        }
 
     def subtitle_style(self) -> dict[str, float | str]:
         """
         Return text keyword arguments for the subtitle.
 
         Returns:
-            dict: "fontsize" and "color", ready to pass to matplotlib text calls.
+            dict: Font size, family, and color for matplotlib text calls.
         """
-        return {"fontsize": self.theme.font_sizes["subtitle"], "color": self.theme.subtitle_color}
+        return {
+            "fontsize": self.theme.subtitle_size,
+            "fontfamily": self.theme.font_family,
+            "color": self.theme.subtitle_color,
+        }
 
     def footnote_style(self) -> dict[str, float | str]:
         """
         Return text keyword arguments for the footnote.
 
         Returns:
-            dict: "fontsize" and "color", ready to pass to matplotlib text calls.
+            dict: Font size, family, and color for matplotlib text calls.
         """
-        return {"fontsize": self.theme.font_sizes["footnote"], "color": self.theme.footnote_color}
+        return {
+            "fontsize": self.theme.footnote_size,
+            "fontfamily": self.theme.font_family,
+            "color": self.theme.footnote_color,
+        }
 
     @staticmethod
     def tick_formatter(fmt: str) -> StrMethodFormatter | FuncFormatter:

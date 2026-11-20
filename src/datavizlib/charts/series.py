@@ -24,7 +24,7 @@ def require_xy_columns(df, x, y):
         raise ValueError(f"Column '{y}' not found in DataFrame")
 
 
-def resolve_color(color, palette, index, n_rows=None):
+def resolve_color(color, default_color, n_rows=None):
     if isinstance(color, list):
         if n_rows is not None and len(color) != n_rows:
             raise ValueError(
@@ -33,4 +33,4 @@ def resolve_color(color, palette, index, n_rows=None):
         return color
     if color is not None:
         return color
-    return palette[index % len(palette)]
+    return default_color

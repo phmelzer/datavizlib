@@ -9,6 +9,7 @@ from numpy.typing import NDArray
 
 from datavizlib.chart import Chart
 from datavizlib.charts.series import Series, require_xy_columns, resolve_color
+from datavizlib.theme import Theme
 
 
 class BarChart(Chart):
@@ -21,6 +22,7 @@ class BarChart(Chart):
         footnote: str | None = None,
         subtitle: str | None = None,
         look: Literal["explain", "explore"] = "explain",
+        theme: Theme | None = None,
         show_legend_if_labeled: bool = True,
         category_label: str | None = None,
         value_label: str | None = None,
@@ -37,6 +39,7 @@ class BarChart(Chart):
             footnote: Source or context note, required for the explain Look.
             subtitle: Supporting chart text, required for the explain Look.
             look: Presentation style, either "explain" or "explore".
+            theme: Custom visual settings, or None for the Look's default.
             show_legend_if_labeled: Display a legend for labeled series.
             category_label: Category-axis label, placed according to orientation.
             value_label: Numeric-axis label, placed according to orientation.
@@ -68,6 +71,7 @@ class BarChart(Chart):
             footnote=footnote,
             subtitle=subtitle,
             look=look,
+            theme=theme,
             show_legend_if_labeled=show_legend_if_labeled,
         )
         self._group_width = group_width
@@ -126,7 +130,7 @@ class BarChart(Chart):
             value: Column key for finite real numeric values.
             label: Optional legend label.
             color: One Matplotlib color, a list matching the rows, or None for
-                the next Theme palette color. Resolved here and kept for drawing.
+                the Theme's data_color. Resolved here and kept for drawing.
             alpha: Finite transparency between 0 and 1, inclusive.
 
         Returns:
@@ -145,7 +149,7 @@ class BarChart(Chart):
         if not self._is_finite_number(alpha) or not 0 <= alpha <= 1:
             raise ValueError("alpha must be a finite number between 0 and 1")
         color = resolve_color(
-            color, self._stylist.color_palette, len(self.series), n_rows=len(df)
+            color, self._stylist.data_color, n_rows=len(df)
         )
         if isinstance(color, list):
             if not all(is_color_like(entry) for entry in color):
@@ -224,7 +228,7 @@ class BarChart(Chart):
         self,
         categories: Iterable[Hashable],
         *,
-        color: ColorType,
+        color: ColorType | None = None,
         value: Hashable | None = None,
     ) -> Self:
         """
@@ -236,7 +240,8 @@ class BarChart(Chart):
         Args:
             categories: Non-empty iterable of existing category values, not a
                 string or bytes object.
-            color: One Matplotlib color applied to the selected bars.
+            color: One Matplotlib color applied to the selected bars. If None
+                or omitted, use the chart theme's highlight_color.
             value: Value-column key selecting series, or None for all series.
                 If multiple series use this column, all are selected.
 
@@ -261,6 +266,8 @@ class BarChart(Chart):
             ) from error
         if not categories:
             raise ValueError("Provide at least one category to highlight.")
+        if color is None:
+            color = self._stylist.theme.highlight_color
         if not is_color_like(color):
             raise ValueError("color must be a single valid matplotlib color")
         selected = [item for item in self.series if value is None or item.y == value]
@@ -334,7 +341,7 @@ class BarChart(Chart):
         for item in self.series:
             self._validate_data(item.df, item.x, item.y)
             resolve_color(
-                item.color, self._stylist.color_palette, 0, n_rows=len(item.df)
+                item.color, self._stylist.data_color, n_rows=len(item.df)
             )
         categories = first.df[first.x].tolist()
         if any(item.df[item.x].tolist() != categories for item in self.series):

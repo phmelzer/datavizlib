@@ -6,7 +6,8 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from os import PathLike
+from typing import Any, BinaryIO, Self
 
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
@@ -17,6 +18,8 @@ import pandas as pd
 import pandas as pd
 
 from datavizlib.frame import Frame
+from datavizlib.stylist import Stylist
+from datavizlib.theme import Theme
 
 
 class Chart(ABC):
@@ -33,6 +36,7 @@ class Chart(ABC):
         subtitle: str | None = None,
         *,
         look: str = "explain",
+        theme: Theme | None = None,
         show_legend_if_labeled: bool = True
     ) -> None:
         """
@@ -48,6 +52,8 @@ class Chart(ABC):
                 the "explain" Look.
             look (str): The Look to build the chart with: "explain" (default) or
                 "explore".
+            theme (Theme, optional): Visual settings, independent of the Look.
+                If omitted, use the built-in theme for the Look.
             show_legend_if_labeled (bool): display a legend if series labels are 
                  provided
 
@@ -55,7 +61,7 @@ class Chart(ABC):
             ValueError: If required parameters for the Look are missing.
         """
 
-        # Frame validates the Look before building the Stylist that both share.
+        # Frame validates the Look independently of the supplied theme.
         self.frame = Frame(
             title=title,
             x_label=x_label,
@@ -63,6 +69,7 @@ class Chart(ABC):
             footnote=footnote,
             subtitle=subtitle,
             look=look,
+            stylist=Stylist(theme) if theme is not None else None,
         )
         self._stylist = self.frame.stylist
         self._show_legend_if_labeled = show_legend_if_labeled
@@ -83,6 +90,11 @@ class Chart(ABC):
     def look(self) -> str:
         """Return the Look ("explain" or "explore") the chart was built with."""
         return self.frame.look
+
+    @property
+    def theme(self) -> Theme:
+        """Return the resolved theme shared by the chart and its frame."""
+        return self._stylist.theme
 
     @abstractmethod
     def add_data(self, df: pd.DataFrame, **kwargs: Any) -> Self:
@@ -113,7 +125,9 @@ class Chart(ABC):
         plt.show()
         return self.frame.fig, self.frame.ax
 
-    def save(self, path: str, **kwargs: Any) -> tuple[Figure, Axes]:
+    def save(
+        self, path: str | PathLike[str] | BinaryIO, **kwargs: Any
+    ) -> tuple[Figure, Axes]:
         """
         Draw the Chart, write it to path, and return (Figure, Axes).
 
@@ -121,7 +135,7 @@ class Chart(ABC):
         Frame places the y label and tick labels outside the figure's left edge.
 
         Args:
-            path (str): Destination file path to save the figure to.
+            path: Destination path or binary file-like object.
 
         Returns:
             tuple: (Figure, Axes) of the saved figure.
