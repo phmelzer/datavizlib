@@ -1,10 +1,14 @@
 # filepath: tests/test_bar.py
 """Lean tests for BarChart class."""
 
+from io import BytesIO
+
 import matplotlib
 
 matplotlib.use("Agg")
 
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import pytest
 from matplotlib.colors import to_hex
@@ -31,7 +35,9 @@ def make_chart(**kwargs):
 
 @pytest.fixture
 def chart():
-    return make_chart()
+    instance = make_chart()
+    yield instance
+    plt.close(instance.frame.fig)
 
 
 class TestBarChartInit:
@@ -244,3 +250,113 @@ class TestBarChartHighlight:
 
         with pytest.raises(ValueError, match="not found"):
             chart.highlight(["Z"], color="#FF0000")
+
+
+class TestBarChartFormatNumbers:
+    """Unit and rendering tests for BarChart.format_numbers."""
+
+    def test_exercise_2_2_bar_chart_scales_y_ticks_to_thousands(self, chart):
+        df = pd.DataFrame(
+            {
+                "Campaign Year": [str(y) for y in range(2010, 2020)],
+                "Meals Served": [
+                    40139, 127020, 168193, 153115, 202102,
+                    232897, 277912, 205350, 233389, 232797,
+                ],
+            }
+        )
+        expected_df = df.copy()
+        (
+            chart.add_data(df, category="Campaign Year", value="Meals Served")
+            .limit(value=(0, 300_000))
+            .format_numbers(value="{:.0f}k", divide_by=1_000)
+        )
+        chart._render()
+
+        ax = chart.frame.ax
+        assert [t.get_text() for t in ax.get_yticklabels()] == [
+            "0", "50k", "100k", "150k", "200k", "250k", "300k",
+        ]
+        pd.testing.assert_frame_equal(df, expected_df)
+        assert [bar.get_height() for bar in ax.containers[0]] == df["Meals Served"].tolist()
+        assert ax.get_ylim() == (0, 300_000)
+
+    def test_horizontal_bar_chart_scales_x_value_axis_and_preserves_widths_and_limits(self):
+        df = pd.DataFrame(
+            {"category": ["A", "B", "C"], "sales": [-500_000, 0, 1_500_000]}
+        )
+        chart = make_chart(orientation="horizontal")
+        try:
+            (
+                chart.add_data(df, category="category", value="sales")
+                .limit(value=(-1_000_000, 2_000_000))
+                .format_numbers(value="{:.1f}M", divide_by=1_000_000)
+            )
+            chart._render()
+
+            ax = chart.frame.ax
+            x_labels = [t.get_text() for t in ax.get_xticklabels()]
+            assert {"-1.0M", "-0.5M", "0", "0.5M", "1.5M", "2.0M"}.issubset(x_labels)
+            assert [t.get_text() for t in ax.get_yticklabels()] == ["A", "B", "C"]
+            assert [bar.get_width() for bar in ax.containers[0]] == [-500_000, 0, 1_500_000]
+            assert ax.get_xlim() == (-1_000_000, 2_000_000)
+        finally:
+            plt.close(chart.frame.fig)
+
+    def test_unscaled_formats_preserve_zero_suffix_and_scientific_notation(self, chart):
+        df = pd.DataFrame({"category": ["A", "B"], "sales": [0, 50_000]})
+        chart.add_data(df, category="category", value="sales")
+
+        chart.format_numbers(value="{:.0f}%")
+        chart._render()
+        assert chart.frame.ax.yaxis.get_major_formatter()(0, 0) == "0%"
+        assert chart.frame.ax.yaxis.get_major_formatter()(50, 0) == "50%"
+
+        chart.format_numbers(value=".2e")
+        chart._render()
+        assert chart.frame.ax.yaxis.get_major_formatter()(50_000, 0) == "5.00e+04"
+
+    def test_repeated_render_and_save_keep_scaled_tick_labels(self, chart):
+        df = pd.DataFrame({"category": ["A", "B"], "sales": [50_000, 100_000]})
+        assert (
+            chart.add_data(df, category="category", value="sales")
+            .limit(value=(0, 300_000))
+            .format_numbers(value="{:.0f}k", divide_by=1_000)
+            is chart
+        )
+
+        chart._render()
+        first_labels = [t.get_text() for t in chart.frame.ax.get_yticklabels()]
+
+        buffer = BytesIO()
+        chart.save(buffer, format="png")
+        second_labels = [t.get_text() for t in chart.frame.ax.get_yticklabels()]
+
+        assert {"0", "50k", "100k"}.issubset(first_labels)
+        assert second_labels == first_labels
+        assert buffer.getvalue().startswith(b"\x89PNG")
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"value": "{x/1000:.0f}k"},
+            {"value": ""},
+            {"divide_by": 1_000},
+            {"value": "{:.0f}k", "divide_by": 0},
+            {"value": "{:.0f}k", "divide_by": -100},
+            {"value": "{:.0f}k", "divide_by": True},
+            {"value": "{:.0f}k", "divide_by": np.bool_(False)},
+            {"value": "{:.0f}k", "divide_by": float("nan")},
+            {"value": "{:.0f}k", "divide_by": float("inf")},
+            {"value": "{:.0f}k", "divide_by": "thousands"},
+        ],
+    )
+    def test_rejects_invalid_value_format_or_divisor(self, chart, kwargs):
+        with pytest.raises(ValueError):
+            chart.format_numbers(**kwargs)
+
+    def test_rejects_x_and_y_arguments(self, chart):
+        with pytest.raises(TypeError):
+            chart.format_numbers(y="{:,.0f}")
+        with pytest.raises(TypeError):
+            chart.format_numbers("{:,.0f}")

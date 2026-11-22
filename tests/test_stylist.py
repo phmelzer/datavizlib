@@ -181,6 +181,12 @@ class TestStylistTickFormatter:
         assert isinstance(formatter, FuncFormatter)
         assert formatter(12.34) == "12.3%"
 
+    def test_prefixed_braces_format_via_str_format(self):
+        formatter = Stylist.tick_formatter("${:,.1f}M")
+
+        assert isinstance(formatter, FuncFormatter)
+        assert formatter(1.5) == "$1.5M"
+
     def test_bare_format_spec_uses_builtin_format(self):
         formatter = Stylist.tick_formatter(".2f")
 
@@ -229,3 +235,10 @@ class TestStylistApplyNumberFormat:
 
         assert [t.get_text() for t in ax.get_xticklabels()] == ["0", "2,000"]
         assert [t.get_text() for t in ax.get_yticklabels()] == ["0.0", "5.0"]
+
+    def test_accepts_existing_formatter_instance(self, stylist, ax):
+        custom = FuncFormatter(lambda value, _pos: f"{int(value)}x")
+
+        stylist.apply_number_format(ax, x=custom)
+
+        assert ax.xaxis.get_major_formatter() is custom

@@ -190,39 +190,36 @@ class BarChart(Chart):
 
     def format_numbers(
         self,
-        x: None = None,
-        y: None = None,
         *,
         value: str | None = None,
+        divide_by: float | None = None,
     ) -> Self:
         """Set numeric-axis tick formatting in either orientation.
 
         Args:
-            x: Unsupported for bar charts; must remain None.
-            y: Unsupported for bar charts; must remain None.
-            value: Non-empty format string such as "{:,.0f}". None leaves the
-                current format unchanged.
+            value: Non-empty format string such as "{:,.0f}" or "{:.0f}k".
+                None leaves the current format unchanged.
+            divide_by: Positive finite divisor applied to displayed tick values
+                before formatting, e.g. 1_000 for thousands or 1_000_000 for
+                millions. When scaled, zero displays as "0". Source data, bar
+                lengths, and axis limits remain in original units.
 
         Returns:
             This chart for method chaining.
 
         Raises:
-            ValueError: x or y is provided, or value is an invalid format string.
+            ValueError: value is invalid, divide_by is not a positive finite
+                number, or divide_by is provided without value.
         """
-        if x is not None or y is not None:
-            raise ValueError(
-                "Use format_numbers(value=...) instead of x or y for BarChart."
-            )
-        if value is not None:
-            if not isinstance(value, str) or not value:
-                raise ValueError("value format must be a non-empty format string.")
-            try:
-                self._stylist.tick_formatter(value)(1234.5, 0)
-            except (ValueError, TypeError, KeyError, IndexError) as error:
-                raise ValueError(f"Invalid value number format: {value!r}.") from error
-        if self._orientation == "vertical":
-            return super().format_numbers(y=value)
-        return super().format_numbers(x=value)
+        fmt = self._build_number_formatter(
+            value, divide_by=divide_by, axis_name="value"
+        )
+        if fmt is not None:
+            if self._orientation == "vertical":
+                self._y_format = fmt
+            else:
+                self._x_format = fmt
+        return self
 
     def highlight(
         self,
