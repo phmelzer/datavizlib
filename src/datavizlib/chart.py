@@ -5,18 +5,18 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 (title, subtitle, footnote, axis labels, spines) is delegated to a Frame.
 """
 
-from abc import ABC, abstractmethod
 import math
+from abc import ABC, abstractmethod
 from numbers import Real
 from os import PathLike
 from typing import Any, BinaryIO, Self
 
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import Formatter, FuncFormatter
-import numpy as np
-import pandas as pd
 
 from datavizlib.frame import Frame
 from datavizlib.stylist import Stylist
@@ -194,7 +194,45 @@ class Chart(ABC):
                 f"{axis_name} limits must be finite numbers with min < max."
             )
         return limits
-      
+
+    def _validate_number_format(
+        self,
+        fmt: str | None,
+        divide_by: float | None,
+        axis_name: str,
+    ) -> None:
+        """Raise ValueError unless fmt and divide_by can form a tick formatter.
+
+        ``fmt`` may be None only when ``divide_by`` is also None. Otherwise it
+        must be a non-empty format string that can format a number, and
+        ``divide_by``, when given, must be a positive finite number.
+        """
+        if fmt is None:
+            if divide_by is not None:
+                raise ValueError(
+                    f"{axis_name} format string is required when divide_by is provided."
+                )
+            return
+
+        if not isinstance(fmt, str) or not fmt:
+            raise ValueError(
+                f"{axis_name} format must be a non-empty format string."
+            )
+
+        try:
+            self._stylist.tick_formatter(fmt)(1234.5, 0)
+        except (ValueError, TypeError, KeyError, IndexError) as error:
+            raise ValueError(
+                f"Invalid {axis_name} number format: {fmt!r}."
+            ) from error
+
+        if divide_by is not None and (
+            not self._is_finite_number(divide_by) or divide_by <= 0
+        ):
+            raise ValueError(
+                f"{axis_name} divide_by must be a positive finite number."
+            )
+
     def _build_number_formatter(
         self,
         fmt: str | None,
@@ -202,7 +240,7 @@ class Chart(ABC):
         divide_by: float | None = None,
         axis_name: str,
     ) -> Formatter | None:
-        """Validate a tick format specification and build a Matplotlib Formatter.
+        """Build a Matplotlib Formatter from a tick format specification.
 
         When ``divide_by`` is omitted, the base formatter from ``Stylist`` is
         returned directly so existing formatting behavior (such as ``0%``) is
@@ -224,33 +262,13 @@ class Chart(ABC):
                 a valid format string, or ``divide_by`` is not a positive finite
                 number.
         """
+        self._validate_number_format(fmt, divide_by, axis_name)
         if fmt is None:
-            if divide_by is not None:
-                raise ValueError(
-                    f"{axis_name} format string is required when divide_by is provided."
-                )
             return None
 
-        if not isinstance(fmt, str) or not fmt:
-            raise ValueError(
-                f"{axis_name} format must be a non-empty format string."
-            )
-
         base_formatter = self._stylist.tick_formatter(fmt)
-        try:
-            base_formatter(1234.5, 0)
-        except (ValueError, TypeError, KeyError, IndexError) as error:
-            raise ValueError(
-                f"Invalid {axis_name} number format: {fmt!r}."
-            ) from error
-
         if divide_by is None:
             return base_formatter
-
-        if not self._is_finite_number(divide_by) or divide_by <= 0:
-            raise ValueError(
-                f"{axis_name} divide_by must be a positive finite number."
-            )
 
         divisor = float(divide_by)
 
