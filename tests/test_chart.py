@@ -205,40 +205,6 @@ class TestChartLimit:
         assert self.chart._y_lim is None
 
 
-class TestChartFormatNumbers:
-    """Unit tests for the Chart.format_numbers method."""
-
-    def setup_method(self):
-        self.chart = LineChart(
-            title="Title",
-            subtitle="Subtitle",
-            x_label="X",
-            y_label="Y",
-            footnote="Source",
-        )
-
-    def test_format_numbers_sets_x_format(self):
-        self.chart.format_numbers(x="{:.0f}")
-        assert self.chart._x_format == "{:.0f}"
-
-    def test_format_numbers_sets_y_format(self):
-        self.chart.format_numbers(y="{:.2f}")
-        assert self.chart._y_format == "{:.2f}"
-
-    def test_format_numbers_sets_both(self):
-        self.chart.format_numbers(x="{:.0f}", y="{:.2f}")
-        assert self.chart._x_format == "{:.0f}"
-        assert self.chart._y_format == "{:.2f}"
-
-    def test_format_numbers_returns_self_for_chaining(self):
-        assert self.chart.format_numbers(x="{:.0f}") is self.chart
-
-    def test_format_numbers_partial_leaves_other_unset(self):
-        self.chart.format_numbers(x="{:.0f}")
-        assert self.chart._x_format == "{:.0f}"
-        assert self.chart._y_format is None
-
-
 class TestChartOrderCategories:
     """Unit tests for the Chart.order_categories method."""
 

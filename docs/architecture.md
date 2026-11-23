@@ -7,11 +7,11 @@ types focused on their data while sharing consistent presentation behavior.
 
 | Component | Responsibility | Source |
 | --- | --- | --- |
-| `Chart` | Abstract base owning series, drawing lifecycle, limits, number formatting, and display/export. | [chart.py](../src/datavizlib/chart.py) |
-| `LineChart` / `BarChart` | Chart-specific validation, marks, and finishing behavior. | [line.py](../src/datavizlib/charts/line.py), [bar.py](../src/datavizlib/charts/bar.py) |
+| `Chart` | Abstract base owning series, drawing lifecycle, limits, shared number-format building, and display/export. | [chart.py](../src/datavizlib/chart.py) |
+| `LineChart` / `BarChart` | Chart-specific validation, axis-specific `format_numbers()`, marks, and finishing behavior. | [line.py](../src/datavizlib/charts/line.py), [bar.py](../src/datavizlib/charts/bar.py) |
 | `Series` | Stores a DataFrame reference, column keys, resolved color, label, and mark-specific styles. | [series.py](../src/datavizlib/charts/series.py) |
 | `Frame` | Owns the Matplotlib figure and axes and arranges chart text, axis labels, and surrounding structure. | [frame.py](../src/datavizlib/frame.py) |
-| `Stylist` | Applies theme backgrounds, spines, tick/legend fonts, and text styles, and creates number formatters. | [stylist.py](../src/datavizlib/stylist.py) |
+| `Stylist` | Applies theme backgrounds, spines, tick/legend fonts, text styles, and tick formatters. | [stylist.py](../src/datavizlib/stylist.py) |
 | `Theme` | Defines semantic data colors, backgrounds, typography, and spine visibility. | [theme.py](../src/datavizlib/theme.py) |
 
 `LineChart` and `BarChart` inherit from `Chart`. Each chart creates a `Frame` and

@@ -5,11 +5,9 @@ Sits between a Theme (raw settings) and a Frame or Chart (matplotlib artists),
 so drawing code asks the Stylist for styling instead of reading Theme fields.
 """
 
-from collections.abc import Callable
-
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import FuncFormatter, StrMethodFormatter
+from matplotlib.ticker import Formatter, FuncFormatter, StrMethodFormatter
 
 from datavizlib.theme import Theme
 
@@ -148,22 +146,31 @@ class Stylist:
             return StrMethodFormatter(fmt)
 
         def _format(value: float, _pos: int | None) -> str:
-            if fmt.startswith("{"):
+            if "{" in fmt:
                 return fmt.format(value)
             return format(value, fmt)
 
         return FuncFormatter(_format)
 
-    def apply_number_format(self, ax: Axes, x: str | None = None, y: str | None = None) -> None:
+    def apply_number_format(
+        self,
+        ax: Axes,
+        x: str | Formatter | None = None,
+        y: str | Formatter | None = None,
+    ) -> None:
         """
         Apply tick label formats, e.g. '{:,.0f}', to an Axes.
 
         Args:
             ax (Axes): The Axes to format.
-            x (str, optional): Format string for x tick labels. Left unchanged if omitted.
-            y (str, optional): Format string for y tick labels. Left unchanged if omitted.
+            x (str | Formatter, optional): Format string or Formatter for x tick
+                labels. Left unchanged if omitted.
+            y (str | Formatter, optional): Format string or Formatter for y tick
+                labels. Left unchanged if omitted.
         """
         if x is not None:
-            ax.xaxis.set_major_formatter(self.tick_formatter(x))
+            formatter = x if isinstance(x, Formatter) else self.tick_formatter(x)
+            ax.xaxis.set_major_formatter(formatter)
         if y is not None:
-            ax.yaxis.set_major_formatter(self.tick_formatter(y))
+            formatter = y if isinstance(y, Formatter) else self.tick_formatter(y)
+            ax.yaxis.set_major_formatter(formatter)

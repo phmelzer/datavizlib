@@ -5,17 +5,18 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 (title, subtitle, footnote, axis labels, spines) is delegated to a Frame.
 """
 
+import math
 from abc import ABC, abstractmethod
+from numbers import Real
 from os import PathLike
 from typing import Any, BinaryIO, Self
 
 import matplotlib.pyplot as plt
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
-from numbers import Real
 import numpy as np
 import pandas as pd
-import pandas as pd
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from matplotlib.ticker import Formatter, FuncFormatter
 
 from datavizlib.frame import Frame
 from datavizlib.stylist import Stylist
@@ -193,30 +194,91 @@ class Chart(ABC):
                 f"{axis_name} limits must be finite numbers with min < max."
             )
         return limits
-      
-    def format_numbers(
+
+    def _validate_number_format(
         self,
-        x: str | None = None,
-        y: str | None = None,
-    ) -> Self:
+        fmt: str | None,
+        divide_by: float | None,
+        axis_name: str,
+    ) -> None:
+        """Raise ValueError unless fmt and divide_by can form a tick formatter.
+
+        ``fmt`` may be None only when ``divide_by`` is also None. Otherwise it
+        must be a non-empty format string that can format a number, and
+        ``divide_by``, when given, must be a positive finite number.
         """
-        Format tick labels, e.g. '{:,.0f}'. Applied when the Chart is drawn.
+        if fmt is None:
+            if divide_by is not None:
+                raise ValueError(
+                    f"{axis_name} format string is required when divide_by is provided."
+                )
+            return
+
+        if not isinstance(fmt, str) or not fmt:
+            raise ValueError(
+                f"{axis_name} format must be a non-empty format string."
+            )
+
+        try:
+            self._stylist.tick_formatter(fmt)(1234.5, 0)
+        except (ValueError, TypeError, KeyError, IndexError) as error:
+            raise ValueError(
+                f"Invalid {axis_name} number format: {fmt!r}."
+            ) from error
+
+        if divide_by is not None and (
+            not self._is_finite_number(divide_by) or divide_by <= 0
+        ):
+            raise ValueError(
+                f"{axis_name} divide_by must be a positive finite number."
+            )
+
+    def _build_number_formatter(
+        self,
+        fmt: str | None,
+        *,
+        divide_by: float | None = None,
+        axis_name: str,
+    ) -> Formatter | None:
+        """Build a Matplotlib Formatter from a tick format specification.
+
+        When ``divide_by`` is omitted, the base formatter from ``Stylist`` is
+        returned directly so existing formatting behavior (such as ``0%``) is
+        preserved. When ``divide_by`` is provided, a ``FuncFormatter`` scales
+        displayed tick values by dividing by ``divide_by`` and renders zero as
+        ``"0"``.
 
         Args:
-            x (str, optional): Format string for the x axis tick labels, e.g.
-                "{:,.0f}". Optional.
-            y (str, optional): Format string for the y axis tick labels, e.g.
-                "{:,.0f}". Optional.
+            fmt: Non-empty format string, or None to leave the axis unchanged.
+            divide_by: Positive finite divisor applied to displayed tick values,
+                or None for no scaling.
+            axis_name: Name of the axis or parameter used in error messages.
 
         Returns:
-            Self: The chart, for method chaining.
+            A Matplotlib ``Formatter``, or None when ``fmt`` is None.
 
+        Raises:
+            ValueError: If ``divide_by`` is given without ``fmt``, ``fmt`` is not
+                a valid format string, or ``divide_by`` is not a positive finite
+                number.
         """
-        if x is not None:
-            self._x_format = x
-        if y is not None:
-            self._y_format = y
-        return self
+        self._validate_number_format(fmt, divide_by, axis_name)
+        if fmt is None:
+            return None
+
+        base_formatter = self._stylist.tick_formatter(fmt)
+        if divide_by is None:
+            return base_formatter
+
+        divisor = float(divide_by)
+
+        def _scaled_format(value: float, pos: int | None) -> str:
+            scaled = value / divisor
+            if math.isclose(scaled, 0.0, abs_tol=1e-12):
+                return "0"
+            return base_formatter(scaled, pos)
+
+        return FuncFormatter(_scaled_format)
 
     def order_categories(self, categories: list[str]) -> Self:
         """

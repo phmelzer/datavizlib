@@ -107,6 +107,49 @@ class LineChart(Chart):
         if self._show_legend_if_labeled and has_labels:
             ax.legend(loc="best", frameon=False)
 
+    def format_numbers(
+        self,
+        x: str | None = None,
+        y: str | None = None,
+        *,
+        x_divide_by: float | None = None,
+        y_divide_by: float | None = None,
+    ) -> Self:
+        """
+        Format tick labels on the x and/or y axes. Applied when the Chart is drawn.
+
+        Args:
+            x (str, optional): Format string for x tick labels, e.g. "{:,.0f}"
+                or "{:.0f}k". Optional.
+            y (str, optional): Format string for y tick labels, e.g. "{:,.0f}"
+                or "{:.0f}k". Optional.
+            x_divide_by (float, optional): Positive finite divisor applied to
+                displayed x tick values before formatting (e.g. 1_000 for
+                thousands). When scaled, zero displays as "0". Optional.
+            y_divide_by (float, optional): Positive finite divisor applied to
+                displayed y tick values before formatting (e.g. 1_000 for
+                thousands). When scaled, zero displays as "0". Optional.
+
+        Returns:
+            LineChart: self, for method chaining.
+
+        Raises:
+            ValueError: If a format string is invalid, a divisor is not a
+                positive finite number, or a divisor is given without a format
+                string for that axis.
+        """
+        x_format = self._build_number_formatter(
+            x, divide_by=x_divide_by, axis_name="x"
+        )
+        y_format = self._build_number_formatter(
+            y, divide_by=y_divide_by, axis_name="y"
+        )
+        if x_format is not None:
+            self._x_format = x_format
+        if y_format is not None:
+            self._y_format = y_format
+        return self
+
     def label_ends(self, fmt: str = "{:.0f}") -> Self:
         """
         Label the last value of each line. Applied when the Chart is drawn.
