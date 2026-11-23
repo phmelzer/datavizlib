@@ -5,8 +5,6 @@ Sits between a Theme (raw settings) and a Frame or Chart (matplotlib artists),
 so drawing code asks the Stylist for styling instead of reading Theme fields.
 """
 
-from collections.abc import Callable
-
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import Formatter, FuncFormatter, StrMethodFormatter
