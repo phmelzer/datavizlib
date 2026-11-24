@@ -6,10 +6,14 @@ so drawing code asks the Stylist for styling instead of reading Theme fields.
 """
 
 from collections.abc import Callable
+from numbers import Integral
+from typing import Any, Literal
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.ticker import FuncFormatter, StrMethodFormatter
+from matplotlib.typing import ColorType
 
 from datavizlib.theme import Theme
 
@@ -126,6 +130,47 @@ class Stylist:
             "fontfamily": self.theme.font_family,
             "color": self.theme.footnote_color,
         }
+
+    def label_style(
+        self,
+        *,
+        color: ColorType | None = None,
+        fontsize: float | None = None,
+        fontweight: str | int | None = None,
+    ) -> dict[str, Any]:
+        """Resolve direct-label typography without selecting data or placement."""
+        return {
+            "color": self.theme.axis_color if color is None else color,
+            "fontfamily": self.theme.font_family,
+            "fontsize": self.theme.tick_label_size if fontsize is None else fontsize,
+            "fontweight": FontProperties(
+                weight="normal" if fontweight is None else fontweight
+            ).get_weight(),
+        }
+
+    @staticmethod
+    def label_number_format(
+        format: Literal["number", "percent"] = "number",
+        decimals: int = 0,
+        thousands: bool = False,
+    ) -> str:
+        """Convert plain-language number options into a format specification.
+
+        Percent formatting scales ratios by 100: 0.88 becomes 88%.
+        """
+        if format not in ("number", "percent"):
+            raise ValueError("format must be 'number' or 'percent'.")
+        if (
+            not isinstance(decimals, Integral)
+            or isinstance(decimals, bool)
+            or decimals < 0
+        ):
+            raise ValueError("decimals must be a non-negative integer.")
+        if not isinstance(thousands, bool):
+            raise ValueError("thousands must be a boolean.")
+        grouping = "," if thousands else ""
+        kind = "%" if format == "percent" else "f"
+        return f"{grouping}.{decimals}{kind}"
 
     @staticmethod
     def tick_formatter(fmt: str) -> StrMethodFormatter | FuncFormatter:

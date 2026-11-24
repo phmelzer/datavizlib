@@ -119,7 +119,7 @@ def test_explicit_series_color_overrides_custom_theme(chart, df):
 def test_custom_frame_styling_is_applied_on_every_render(chart, df, theme):
     add_series(chart, df, label="Data")
     if isinstance(chart, LineChart):
-        chart.label_ends()
+        chart.label(at=df["x"].iloc[[-1]])
 
     for _ in range(2):
         chart._render()

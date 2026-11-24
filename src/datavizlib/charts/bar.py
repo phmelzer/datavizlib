@@ -4,11 +4,20 @@ from typing import Literal, Self
 import numpy as np
 import pandas as pd
 from matplotlib.colors import is_color_like
+from matplotlib.patches import Rectangle
 from matplotlib.typing import ColorType
 from numpy.typing import NDArray
 
 from datavizlib.chart import Chart
-from datavizlib.charts.series import Series, require_xy_columns, resolve_color
+from datavizlib.charts.series import (
+    Placement,
+    Series,
+    _HighlightRequest,
+    _HighlightStyle,
+    _LabelRequest,
+    require_xy_columns,
+    resolve_color,
+)
 from datavizlib.theme import Theme
 
 
@@ -116,6 +125,9 @@ class BarChart(Chart):
         label: str | None = None,
         color: ColorType | list[ColorType] | None = None,
         alpha: float = 1.0,
+        *,
+        edgecolor: ColorType | None = None,
+        linewidth: float | None = None,
     ) -> Self:
         """
         Add a bar series and return self for method chaining.
@@ -132,6 +144,9 @@ class BarChart(Chart):
             color: One Matplotlib color, a list matching the rows, or None for
                 the Theme's data_color. Resolved here and kept for drawing.
             alpha: Finite transparency between 0 and 1, inclusive.
+            edgecolor: Optional border color, independent of the fill.
+            linewidth: Optional non-negative border width in points.
+                Use color="none" with a visible border for outlined bars.
 
         Returns:
             This chart for method chaining.
@@ -157,7 +172,15 @@ class BarChart(Chart):
             color = list(color)
         elif not is_color_like(color):
             raise ValueError("color must be a valid matplotlib color")
-        self.series.append(Series(df, category, value, color, label=label, alpha=alpha))
+        borders: _HighlightStyle = {}
+        if edgecolor is not None:
+            borders["edgecolor"] = edgecolor
+        if linewidth is not None:
+            borders["linewidth"] = linewidth
+        self._validate_highlight_style(borders)
+        self.series.append(
+            Series(df, category, value, color, label=label, alpha=alpha, **borders)
+        )
         return self
 
     def limit(
@@ -226,24 +249,31 @@ class BarChart(Chart):
 
     def highlight(
         self,
-        categories: Iterable[Hashable],
+        categories: Iterable[Hashable] | None = None,
         *,
         color: ColorType | None = None,
-        value: Hashable | None = None,
+        value: Hashable | list[Hashable] | None = None,
+        edgecolor: ColorType | None = None,
+        linewidth: float | None = None,
+        alpha: float | None = None,
     ) -> Self:
         """
-        Recolor selected bars in already-added series and return self.
+        Style selected bars in already-added series and return self.
 
-        Other colors are unchanged. Highlights follow categories when reordered.
-        Later calls override earlier highlights on overlapping selections.
+        Only supplied properties change. Without styling arguments, use the
+        theme highlight color. Highlights follow category values when reordered,
+        including source-row reordering. Later calls override only supplied
+        properties on overlapping selections.
 
         Args:
-            categories: Non-empty iterable of existing category values, not a
-                string or bytes object.
-            color: One Matplotlib color applied to the selected bars. If None
-                or omitted, use the chart theme's highlight_color.
-            value: Value-column key selecting series, or None for all series.
+            categories: Existing category values, or None for all observations.
+                Strings/bytes and empty selections are rejected.
+            color: Optional fill color; "none" makes only the fill transparent.
+            value: Value-column key or list of keys, or None for all series.
                 If multiple series use this column, all are selected.
+            edgecolor: Optional border color, independent of the fill.
+            linewidth: Optional non-negative border width in points.
+            alpha: Optional transparency between 0 and 1 for fill and border.
 
         Returns:
             This chart for method chaining.
@@ -252,46 +282,99 @@ class BarChart(Chart):
             ValueError: No data exists, a selection or color is invalid, or a
                 retained DataFrame no longer contains valid bar data.
         """
-        if not self.series:
-            raise ValueError("No data added. Call add_data() before highlight().")
-        if isinstance(categories, (str, bytes)):
-            raise ValueError(
-                "categories must be an iterable of category values, not a string"
-            )
-        try:
-            categories = list(categories)
-        except TypeError as error:
-            raise ValueError(
-                "categories must be an iterable of category values."
-            ) from error
-        if not categories:
-            raise ValueError("Provide at least one category to highlight.")
-        if color is None:
-            color = self._stylist.theme.highlight_color
-        if not is_color_like(color):
-            raise ValueError("color must be a single valid matplotlib color")
-        selected = [item for item in self.series if value is None or item.y == value]
-        if not selected:
-            raise ValueError(f"No series found with value={value!r}.")
-        # Validate every selection before changing colors to avoid partial highlights.
+        selected = self._select_series(value, "value")
+        selection = self._normalize_observations(categories, "categories")
+        style: _HighlightStyle = {}
+        if color is not None:
+            style["color"] = color
+        if edgecolor is not None:
+            style["edgecolor"] = edgecolor
+        if linewidth is not None:
+            style["linewidth"] = linewidth
+        if alpha is not None:
+            style["alpha"] = alpha
+        if not style:
+            style["color"] = self.theme.highlight_color
+        self._validate_highlight_style(style)
         for item in selected:
             self._validate_data(item.df, item.x, item.y)
-            missing = pd.Index(categories)[
-                ~pd.Index(categories).isin(item.df[item.x])
-            ].tolist()
-            if missing:
-                raise ValueError(
-                    f"Categories {missing!r} not found in series with value={item.y!r}."
-                )
+            self._observation_rows(item, selection)
         for item in selected:
-            colors = (
-                list(item.color)
-                if isinstance(item.color, list)
-                else [item.color] * len(item.df)
-            )
-            for row in np.flatnonzero(item.df[item.x].isin(categories).to_numpy()):
-                colors[row] = color
-            item.color = colors
+            item.highlights.append(_HighlightRequest(selection, style.copy()))
+        return self
+
+    def label(
+        self,
+        categories: Iterable[Hashable] | None = None,
+        *,
+        value: Hashable | list[Hashable] | None = None,
+        format: Literal["number", "percent"] | None = None,
+        decimals: int | None = None,
+        thousands: bool | None = None,
+        content: Literal["value", "series", "both"] | None = None,
+        fmt: str | None = None,
+        text: str | None = None,
+        label_column: Hashable | None = None,
+        placement: Placement | None = None,
+        color: ColorType | None = None,
+        fontsize: float | None = None,
+        fontweight: str | int | None = None,
+        padding: float = 6,
+    ) -> Self:
+        """Label selected bars, or all observations/series when selectors are omitted.
+
+        format selects 'number' or 'percent' (ratios scaled by 100); decimals
+        defaults to 0 and thousands to False. content selects 'value', 'series',
+        or 'both'. text may use {value} with friendly number formatting; do not
+        add a numeric format spec to that placeholder. content and text are
+        alternatives, and advanced fmt cannot be combined with friendly options.
+        Without these options, existing fmt/text behavior is unchanged.
+
+        fmt formats plotted values (default '{:.0f}'); alternatively text accepts
+        {series}, {value}, and {label}, including format specs. Series names use
+        the legend label or value-column key. label_column supplies {label}; by
+        itself it labels that column. Missing label-column values are omitted.
+
+        placement defaults to outside for grouped bars, inside for stacked bars.
+        Inside labels use segment centers and omit zero-height segments; outside
+        labels use segment ends, including negative values and zero baselines.
+        padding is an outward offset in points for outside labels.
+        Text uses theme typography/axis color unless explicitly overridden.
+        Later calls replace earlier labels on overlapping observations.
+        Invalid data, selections, formats, or settings raise ValueError atomically.
+        """
+        selected = self._select_series(value, "value")
+        text, value_format = self._label_options(
+            format=format,
+            decimals=decimals,
+            thousands=thousands,
+            content=content,
+            fmt=fmt,
+            text=text,
+        )
+        if placement is not None and placement not in ("inside", "outside"):
+            raise ValueError("placement must be 'inside' or 'outside'.")
+        if label_column is not None and fmt is None and text is None:
+            text = "{label}"
+        request = _LabelRequest(
+            observations=self._normalize_observations(categories, "categories"),
+            fmt=fmt,
+            text=text,
+            label_column=label_column,
+            color=color,
+            fontsize=fontsize,
+            fontweight=fontweight,
+            padding=padding,
+            placement=placement or ("inside" if self._stacked else "outside"),
+            value_format=value_format,
+        )
+        self._validate_label(request)
+        for item in selected:
+            self._validate_data(item.df, item.x, item.y)
+            for row in self._observation_rows(item, request.observations):
+                self._format_label(item, row, request)
+        for item in selected:
+            item.labels.append(request)
         return self
 
     def _draw_marks(self) -> None:
@@ -432,6 +515,8 @@ class BarChart(Chart):
         negative = np.zeros(len(positions))
 
         for series_index, item in enumerate(self.series):
+            highlights = self._resolve_highlights(item)
+            labels = self._resolve_labels(item)
             values = item.df[item.y].iloc[row_order].to_numpy(dtype=float)
             baseline = (
                 np.where(values >= 0, positive, negative)
@@ -452,17 +537,94 @@ class BarChart(Chart):
             style = dict(
                 label=item.label,
                 color=color,
-                alpha=item.style["alpha"],
                 clip_on=self._clip_on,
+                **item.style,
             )
             if self._orientation == "vertical":
                 plotted = ax.bar(offsets, values, bar_width, bottom=baseline, **style)
             else:
                 plotted = ax.barh(offsets, values, bar_width, left=baseline, **style)
             self._mark_artists.append(plotted)
+            for bar, row in zip(plotted.patches, row_order):
+                if row in highlights:
+                    self._style_bar(bar, highlights[row])
+                if row in labels:
+                    self._draw_bar_label(item, int(row), bar, labels[row])
             if self._stacked:
                 positive += np.where(values >= 0, values, 0)
                 negative += np.where(values < 0, values, 0)
+
+    def _resolve_highlights(self, item: Series) -> dict[int, _HighlightStyle]:
+        styles: dict[int, _HighlightStyle] = {}
+        for request in item.highlights:
+            for row in self._observation_rows(item, request.observations):
+                styles.setdefault(row, {}).update(request.style)
+        return styles
+
+    def _resolve_labels(self, item: Series) -> dict[int, _LabelRequest]:
+        labels: dict[int, _LabelRequest] = {}
+        for request in item.labels:
+            for row in self._observation_rows(item, request.observations):
+                labels[row] = request
+        return labels
+
+    @staticmethod
+    def _style_bar(bar: Rectangle, style: _HighlightStyle) -> None:
+        if "color" in style:
+            bar.set_facecolor(style["color"])
+        if "edgecolor" in style:
+            bar.set_edgecolor(style["edgecolor"])
+        if "linewidth" in style:
+            bar.set_linewidth(style["linewidth"])
+        if "alpha" in style:
+            bar.set_alpha(style["alpha"])
+
+    def _bar_label_position(
+        self, bar: Rectangle, request: _LabelRequest
+    ) -> tuple[tuple[float, float], tuple[float, float], str, str] | None:
+        vertical = self._orientation == "vertical"
+        length = bar.get_height() if vertical else bar.get_width()
+        if request.placement == "inside":
+            if length == 0:
+                return None
+            return (
+                (bar.get_x() + bar.get_width() / 2, bar.get_y() + bar.get_height() / 2),
+                (0, 0), "center", "center",
+            )
+        sign = -1 if length < 0 else 1
+        if vertical:
+            return (
+                (bar.get_x() + bar.get_width() / 2, bar.get_y() + length),
+                (0, sign * request.padding), "center", "top" if sign < 0 else "bottom",
+            )
+        return (
+            (bar.get_x() + length, bar.get_y() + bar.get_height() / 2),
+            (sign * request.padding, 0), "right" if sign < 0 else "left", "center",
+        )
+
+    def _draw_bar_label(
+        self, item: Series, row: int, bar: Rectangle, request: _LabelRequest
+    ) -> None:
+        content = self._format_label(item, row, request)
+        position = self._bar_label_position(bar, request)
+        if content is None or position is None:
+            return
+        xy, offset, ha, va = position
+        artist = self.frame.ax.annotate(
+            content,
+            xy=xy,
+            xytext=offset,
+            textcoords="offset points",
+            ha=ha,
+            va=va,
+            clip_on=False,
+            **self._stylist.label_style(
+                color=request.color,
+                fontsize=request.fontsize,
+                fontweight=request.fontweight,
+            ),
+        )
+        self._mark_artists.append(artist)
 
     @staticmethod
     def _validate_data(df: pd.DataFrame, category: Hashable, value: Hashable) -> None:
