@@ -11,6 +11,7 @@ from io import BytesIO
 from matplotlib.colors import to_hex
 
 from datavizlib.charts.line import LineChart
+from datavizlib.theme import Theme
 
 
 @pytest.fixture
@@ -274,8 +275,61 @@ class TestLineChartHighlight:
         first, second = chart.frame.ax.lines
         assert first.get_linewidth() == 4
         assert first.get_linestyle() == "--"
-        assert first.get_color() == second.get_color() == chart.theme.data_color
+        assert first.get_color() == chart.theme.highlight_color
+        assert second.get_color() == chart.theme.data_color
         assert second.get_linewidth() == 2
+
+    @pytest.mark.parametrize("at", [None, [2021]])
+    def test_styling_does_not_suppress_theme_highlight_color(self, df, at):
+        chart = LineChart(
+            look="explore", theme=Theme(name="custom", highlight_color="navy")
+        )
+        chart.add_data(
+            df, x="year", y="sales", color="green", marker="s", alpha=0.5
+        )
+        chart.highlight(at=at, markersize=9)
+        chart._render()
+
+        highlighted = chart.frame.ax.lines[-1]
+        assert highlighted.get_color() == "navy"
+        assert highlighted.get_marker() == "s"
+        assert highlighted.get_markersize() == 9
+        assert highlighted.get_alpha() == 0.5
+        if at is not None:
+            baseline = chart.frame.ax.lines[0]
+            assert baseline.get_color() == "green"
+            assert baseline.get_markersize() == 6
+
+    @pytest.mark.parametrize("at", [None, [2021]])
+    def test_later_style_overrides_preserve_explicit_highlight_color(self, chart, df, at):
+        chart.add_data(df, x="year", y="sales")
+        chart.highlight(at=at, color="red")
+        chart.highlight(at=at, markersize=9)
+        chart.highlight(at=at)
+        chart._render()
+
+        highlighted = chart.frame.ax.lines[-1]
+        assert highlighted.get_color() == "red"
+        assert highlighted.get_markersize() == 9
+
+    def test_linewidth_override_preserves_other_highlight_settings(self, chart, df):
+        chart.add_data(
+            df, x="year", y="sales", linestyle="dotted", marker="D",
+            markersize=8, alpha=0.5,
+        )
+        chart.highlight(color="red", edgecolor="black", edgewidth=2)
+        chart.highlight(linewidth=3)
+        chart._render()
+
+        line = chart.frame.ax.lines[0]
+        assert line.get_linewidth() == 3
+        assert line.get_color() == "red"
+        assert line.get_linestyle() == ":"
+        assert line.get_marker() == "D"
+        assert line.get_markersize() == 8
+        assert line.get_markeredgecolor() == "black"
+        assert line.get_markeredgewidth() == 2
+        assert line.get_alpha() == 0.5
 
     @pytest.mark.parametrize("kwargs", [
         {"at": [1999]}, {"at": []}, {"at": "2020"}, {"y": "missing"},

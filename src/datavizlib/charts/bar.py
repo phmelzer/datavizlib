@@ -257,30 +257,44 @@ class BarChart(Chart):
         linewidth: float | None = None,
         alpha: float | None = None,
     ) -> Self:
-        """
-        Style selected bars in already-added series and return self.
+        """Change bar fills, borders, or opacity, without adding text.
 
-        Only supplied properties change. Without styling arguments, use the
-        theme highlight color. Highlights follow category values when reordered,
-        including source-row reordering. Later calls override only supplied
-        properties on overlapping selections.
+        Call add_data() first. With no appearance options, fills selected bars
+        with the theme's highlight color. Setting only borders or opacity keeps
+        the fill unchanged. Unselected bars keep their appearance.
+
+        Examples:
+            chart.highlight(categories=["West"], value="actual")
+            chart.highlight(value="forecast", color="none", edgecolor="navy", linewidth=2)
 
         Args:
-            categories: Existing category values, or None for all observations.
-                Strings/bytes and empty selections are rejected.
-            color: Optional fill color; "none" makes only the fill transparent.
-            value: Value-column key or list of keys, or None for all series.
-                If multiple series use this column, all are selected.
-            edgecolor: Optional border color, independent of the fill.
-            linewidth: Optional non-negative border width in points.
-            alpha: Optional transparency between 0 and 1 for fill and border.
+            categories: Category values to highlight, such as ["West"].
+                None selects all categories. Pass a non-empty collection,
+                not a single string.
+            color: Fill color, such as "navy" or "#4472C4". Use "none" for a
+                transparent interior with a visible border. None keeps the fill
+                when other appearance options are supplied; otherwise it uses
+                the theme's highlight color.
+            value: Value-column name or list of names. None selects all added
+                series. Use column names, not legend labels. Series sharing
+                a column name are all selected.
+            edgecolor: Border color. None keeps the current border color.
+            linewidth: Border thickness in points, zero or greater.
+                None keeps the current thickness; bar size is unchanged.
+            alpha: Opacity from 0 (invisible) to 1 (opaque), for both fill and
+                border. None keeps the current opacity. To keep a visible
+                outline, use color="none" rather than alpha=0.
+
+        Later calls change only supplied options. Calling without appearance
+        options applies the theme's highlight color again. Selections follow
+        category values if you reorder the chart or data.
 
         Returns:
             This chart for method chaining.
 
         Raises:
-            ValueError: No data exists, a selection or color is invalid, or a
-                retained DataFrame no longer contains valid bar data.
+            ValueError: Data has not been added, data or a selection is invalid,
+                or an appearance option is invalid.
         """
         selected = self._select_series(value, "value")
         selection = self._normalize_observations(categories, "categories")
@@ -321,27 +335,75 @@ class BarChart(Chart):
         fontweight: str | int | None = None,
         padding: float = 6,
     ) -> Self:
-        """Label selected bars, or all observations/series when selectors are omitted.
+        """Label bars with values, series names, or your own text.
 
-        format selects 'number' or 'percent' (ratios scaled by 100); decimals
-        defaults to 0 and thousands to False. content selects 'value', 'series',
-        or 'both'. text may use {value} with friendly number formatting; do not
-        add a numeric format spec to that placeholder. content and text are
-        alternatives, and advanced fmt cannot be combined with friendly options.
-        Without these options, existing fmt/text behavior is unchanged.
+        Call add_data() first. By default, labels show values rounded to whole
+        numbers: outside grouped bars and inside stacked bars. Works in either
+        orientation, including negative values. Adding labels does not highlight
+        the bars.
 
-        fmt formats plotted values (default '{:.0f}'); alternatively text accepts
-        {series}, {value}, and {label}, including format specs. Series names use
-        the legend label or value-column key. label_column supplies {label}; by
-        itself it labels that column. Missing label-column values are omitted.
+        Examples:
+            chart.label(categories=["West"], thousands=True, placement="outside")
+            chart.label(value="actual", content="both", color="white", placement="inside")
 
-        placement defaults to outside for grouped bars, inside for stacked bars.
-        Inside labels use segment centers and omit zero-height segments; outside
-        labels use segment ends, including negative values and zero baselines.
-        padding is an outward offset in points for outside labels.
-        Text uses theme typography/axis color unless explicitly overridden.
-        Later calls replace earlier labels on overlapping observations.
-        Invalid data, selections, formats, or settings raise ValueError atomically.
+        Args:
+            categories: Category values to label, such as ["West"].
+                None labels all categories. Pass a non-empty collection,
+                not a single string.
+            value: Value-column name or list of names. None selects all added
+                series, not just highlighted ones. Use column names, not legend
+                labels. Series sharing a column name are all selected.
+            format: "number" (default) or "percent". Percent turns 0.88 into 88%;
+                it does not guess whether your data is already a percentage.
+                None uses number formatting. Axis ticks are unaffected.
+            decimals: Decimal places, zero or greater. None defaults to 0.
+            thousands: Add thousands separators, such as 1,250.
+                None defaults to False.
+            content: "value", "series", or "both" (for example "Actual: 180").
+                Names come from the label passed to add_data(), falling back to
+                the column name. None shows values unless text or label_column
+                chooses other content.
+            fmt: Advanced number format, such as "{:,.1f}" or ",.1f".
+                None uses the normal formatting options.
+            text: Your own template, such as "{series}: {value}".
+                Supports {series}, {value}, and {label}; {label} requires
+                label_column. None uses content, label_column, or values.
+            label_column: Column containing text for {label}. With no fmt, text,
+                or content, labels show this column instead of plotted values.
+                None uses no extra column.
+            placement: "inside" centers labels in each bar or stacked segment;
+                "outside" places them beyond its end, including for negative
+                values. None defaults to outside for grouped bars, inside for
+                stacks. Zero-length bars get no inside label; outside labels
+                appear at their baseline.
+            color: Text color. None uses the theme's axis color, not the bar
+                fill. Choose a contrasting color for inside labels.
+            fontsize: Text size in points, greater than zero.
+                None uses the theme's tick-label size.
+            fontweight: "normal", "bold", or another Matplotlib font weight.
+                None defaults to "normal". The theme supplies the font family.
+            padding: Outward spacing in points for outside labels (default 6),
+                zero or greater. Ignored for inside labels.
+
+        Formatting:
+            Use format, decimals, and thousands for everyday number formatting.
+            Choose content or text, not both. Advanced fmt cannot be combined
+            with format, decimals, thousands, content, or text. When using text
+            with format, decimals, or thousands, write {value} without a numeric
+            format spec. Otherwise, templates such as "{value:.1f}" are supported.
+
+        Notes:
+            Labeling the same bar again replaces its previous text and styling;
+            include every option you want to keep. Missing label-column values
+            are skipped. Labels can overlap or extend beyond the axes.
+            Use placement, padding, or limit(value=...) to adjust crowded charts.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: Data has not been added, data/selections/columns are invalid,
+                formatting options conflict, or an appearance option is invalid.
         """
         selected = self._select_series(value, "value")
         text, value_format = self._label_options(

@@ -154,6 +154,11 @@ labels all points. Selected-point highlighting styles independent markers,
 not individual line segments; `edgecolor` and `edgewidth` control marker borders.
 Whole-line styles and explicit point overrides remain independent.
 
+Line highlights use the theme highlight color unless `color` is explicitly
+overridden, even when other options such as `linewidth` or `markersize` are
+supplied. Other properties retain their baseline settings. Repeated calls merge
+only supplied properties, preserving earlier highlight-color overrides.
+
 For bars, use `categories=[...]` and optionally `value=...` (one column key or a
 list). Omit categories to target whole series:
 

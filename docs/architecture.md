@@ -39,9 +39,11 @@ Explore uses grey for every foreground role. Explain uses grey for data, axes,
 ticks, subtitle, and footnote, with blue highlights and a black title. Both have
 white backgrounds and no separate muted-data role. Custom themes can still
 override each role independently.
-Highlighting without styling arguments uses the theme highlight color.
-Explicit settings override only supplied properties and leave unselected data
-unchanged. `Frame.build()` applies figure/axes backgrounds and styles
+Line highlighting defaults to the theme highlight color independently of other
+styling arguments; repeated calls merge supplied properties without resetting
+earlier overrides. Bar highlighting without styling arguments uses the theme
+highlight color; border-only changes preserve the fill. Explicit settings leave
+unselected data unchanged. `Frame.build()` applies figure/axes backgrounds and styles
 titles, supporting text, labels, ticks, offsets, and legends with the theme's
 font family. Direct labels use the same family. Rendering and saving share the
 same styling path; explicit Matplotlib export overrides remain supported.

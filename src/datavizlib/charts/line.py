@@ -145,18 +145,51 @@ class LineChart(Chart):
         edgewidth: float | None = None,
         alpha: float | None = None,
     ) -> Self:
-        """Style whole series or selected points, leaving other data unchanged.
+        """Highlight lines or selected points, without adding text.
 
-        Select series by y-column key (or a list of keys). Without at,
-        style the whole line; otherwise style independent markers only.
-        Point selection cannot change line segments: use edgewidth for marker
-        borders, not linewidth. Marker sizes and widths are in points.
+        Call add_data() first. Highlights use the theme's highlight color unless
+        you choose another color. Other appearance settings stay as they are.
+        Later calls change only the options you supply, keeping earlier overrides.
+        Highlighting selected points changes their markers, not the connecting line.
 
-        Only supplied properties change. With no styling arguments, use the
-        theme highlight color. Repeated point selections merge their supplied
-        properties. Whole-line styles and point overrides remain independent.
-        Unknown selections/invalid styles raise ValueError before any changes.
-        Missing x/y observations are omitted when drawing markers and labels.
+        Examples:
+            chart.highlight(y="actual", linewidth=3)
+            chart.highlight(at=["Q2", "Q4"], y="actual", marker="D", markersize=8)
+
+        Args:
+            at: X-values to highlight, such as ["Q2", "Q4"]. None highlights
+                whole lines. Pass a non-empty collection, not a single string.
+            y: Y-column name or list of names. None selects all added lines.
+                Use the column names passed to add_data(), not
+                legend labels.
+            color: Line or marker color, such as "navy" or "#4472C4".
+                None uses the theme's highlight color, or keeps a color chosen
+                by an earlier highlight.
+            linewidth: Line thickness in points, zero or greater.
+                None keeps the current width (initially 2). Cannot be used with at.
+            linestyle: Line style, such as "solid", "dashed", or "dotted".
+                None keeps the current style. Cannot be used with at.
+            marker: Marker shape, such as "o" (circle), "D" (diamond), or "x".
+                None keeps the current shape; selected points get circles if
+                no marker was set.
+            markersize: Marker size in points, zero or greater.
+                None keeps the current size (initially 6).
+            edgecolor: Marker-border color. None keeps the current border color,
+                or Matplotlib's default if none was set.
+            edgewidth: Marker-border thickness in points, zero or greater.
+                None keeps the current width, or Matplotlib's default.
+            alpha: Opacity from 0 (invisible) to 1 (opaque).
+                None keeps the current opacity.
+
+        Selected x-values must exist in every chosen line. Missing data points
+        are not marked. Unselected lines and points keep their appearance.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: Data has not been added, a selection or appearance option
+                is invalid, or at is combined with linewidth or linestyle.
         """
         selected = self._select_series(y, "y")
         selection = self._normalize_observations(at, "at")
@@ -183,8 +216,6 @@ class LineChart(Chart):
             style["edgewidth"] = edgewidth
         if alpha is not None:
             style["alpha"] = alpha
-        if not style:
-            style["color"] = self.theme.highlight_color
         self._validate_highlight_style(style)
         if marker is not None:
             MarkerStyle(marker)
@@ -214,27 +245,73 @@ class LineChart(Chart):
         padding: float = 6,
         offset: tuple[float, float] | None = None,
     ) -> Self:
-        """Label observations at selected x-values, or all points when at is omitted.
+        """Label line points with values, series names, or your own text.
 
-        format selects 'number' or 'percent' (ratios scaled by 100); decimals
-        defaults to 0 and thousands to False. content selects 'value', 'series',
-        or 'both'. Without these options, existing fmt/text behavior is unchanged.
-        text can combine friendly formatting with {series}, {value}, and {label}.
-        With friendly options, use {value} without an additional format spec.
-        Advanced fmt cannot be combined with friendly options.
+        Call add_data() first. By default, labels show values rounded to whole
+        numbers, use the line's color, and are positioned automatically.
+        Adding labels does not highlight the points.
 
-        fmt formats values (default '{:.0f}'); alternatively text accepts
-        {series}, {value}, and {label}, with format specs. Series names use the
-        legend label or y-column key. label_column supplies {label}; by itself
-        it labels that column's content. Missing plotted/label values are skipped.
-        Text inherits series color and theme typography unless overridden.
-        Without offset, labels automatically try nearby positions clear of drawn
-        lines, preferring positions inside the axes. padding is the gap from the
-        point/marker in points. Explicit offset bypasses automatic placement;
-        a negative x-offset places text to the left.
-        This is local placement, not a global label-collision solver.
-        Later calls replace earlier labels on overlapping observations.
-        Invalid selections, formats, or settings raise ValueError atomically.
+        Examples:
+            chart.label(at=["Q2", "Q4"], format="percent", decimals=1)
+            chart.label(at=["Q4"], content="both", thousands=True, fontsize=11)
+
+        Args:
+            at: X-values to label, such as ["Q2", "Q4"]. None labels every point.
+                Pass a non-empty collection, not a single string. For the first
+                and last points, use df[x].iloc[[0, -1]].
+            y: Y-column name or list of names. None selects all added lines,
+                not just highlighted ones. Use column names, not legend labels.
+            format: "number" (default) or "percent". Percent turns 0.88 into 88%;
+                it does not guess whether your data is already a percentage.
+                None uses number formatting. Axis ticks are unaffected.
+            decimals: Decimal places, zero or greater. None defaults to 0.
+            thousands: Add thousands separators, such as 1,250.
+                None defaults to False.
+            content: "value", "series", or "both" (for example "Actual: 180").
+                Names come from the label passed to add_data(), falling back to
+                the column name. None shows values unless text or label_column
+                chooses other content.
+            fmt: Advanced number format, such as "{:,.1f}" or ",.1f".
+                None uses the normal formatting options.
+            text: Your own template, such as "{series}: {value}".
+                Supports {series}, {value}, and {label}; {label} requires
+                label_column. None uses content, label_column, or values.
+            label_column: Column containing text for {label}. With no fmt, text,
+                or content, labels show this column instead of plotted values.
+                None uses no extra column.
+            color: Text color. None uses the line's color, not the color of
+                an individually highlighted point.
+            fontsize: Text size in points, greater than zero.
+                None uses the theme's tick-label size.
+            fontweight: "normal", "bold", or another Matplotlib font weight.
+                None defaults to "normal". The theme supplies the font family.
+            padding: Gap from the point/marker in points (default 6), zero or
+                greater. Automatic placement may use more space.
+                Ignored when offset is set.
+            offset: (x, y) distance from the point in points. Positive values move
+                right/up; negative values move left/down. None places labels
+                automatically, trying to avoid lines.
+
+        Formatting:
+            Use format, decimals, and thousands for everyday number formatting.
+            Choose content or text, not both. Advanced fmt cannot be combined
+            with format, decimals, thousands, content, or text. When using text
+            with format, decimals, or thousands, write {value} without a numeric
+            format spec. Otherwise, templates such as "{value:.1f}" are supported.
+
+        Notes:
+            Labeling the same point again replaces its previous text and styling;
+            include every option you want to keep. Selected x-values must exist
+            in every chosen line. Missing data or label-column values are skipped.
+            Labels can still overlap each other or extend beyond the axes.
+            Use offset or limit() to adjust crowded charts.
+
+        Returns:
+            This chart for method chaining.
+
+        Raises:
+            ValueError: Data has not been added, a selection/column is invalid,
+                formatting options conflict, or an appearance option is invalid.
         """
         selected = self._select_series(y, "y")
         text, value_format = self._label_options(
@@ -272,6 +349,8 @@ class LineChart(Chart):
         item: Series,
     ) -> tuple[dict[str, Any], dict[int, _HighlightStyle]]:
         style = dict(item.style, color=item.color)
+        if any(request.observations is None for request in item.highlights):
+            style["color"] = self.theme.highlight_color
         points: dict[int, _HighlightStyle] = {}
         for request in item.highlights:
             rows = self._observation_rows(item, request.observations)
@@ -286,7 +365,9 @@ class LineChart(Chart):
                     style[name] = value
             else:
                 for row in rows:
-                    points.setdefault(row, {}).update(request.style)
+                    points.setdefault(
+                        row, {"color": self.theme.highlight_color}
+                    ).update(request.style)
         return style, points
 
     def _resolve_labels(self, item: Series) -> dict[int, _LabelRequest]:
