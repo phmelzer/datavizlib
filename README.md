@@ -140,7 +140,7 @@ trend = pd.DataFrame({
     LineChart(look="explore")
     .add_data(trend, x="quarter", y="completion")
     .highlight(at=["Q1", "Q4"], color="navy", marker="D", markersize=8)
-    .label(at=["Q1", "Q4"], fmt="{:.0%}")
+    .label(at=["Q1", "Q4"], format="percent", decimals=0)
     .format_numbers(y="{:.0%}")
     .show()
 )
@@ -151,7 +151,8 @@ observations, use `at=trend["quarter"].iloc[[0, -1]]`.
 Filter series by `y=...`, accepting one column key or a list of keys.
 Without an observation selector, highlighting styles whole lines and labeling
 labels all points. Selected-point highlighting styles independent markers,
-not individual line segments; `edgecolor` and `edgewidth` control marker borders.
+not individual line segments; `markerbordercolor` and `markerborderwidth` control
+only the marker borders.
 Whole-line styles and explicit point overrides remain independent.
 
 Line highlights use the theme highlight color unless `color` is explicitly
@@ -166,20 +167,25 @@ list). Omit categories to target whole series:
 (
     BarChart(**chrome, orientation="horizontal")
     .add_data(df_sales, category="region", value="actual")
-    .highlight(categories=["West"], color="none", edgecolor="navy", linewidth=2)
-    .label(categories=["West"], fmt="{:,.0f}", placement="outside")
+    .highlight(categories=["West"], color="none", bordercolor="navy", borderwidth=2)
+    .label(categories=["West"], thousands=True, decimals=0, placement="outside")
     .show()
 )
 ```
 
-Bar fill, edge color, and edge width are independent; border settings are also
-available in `add_data()`. Only supplied styling properties change; an edge-only
-call preserves the fill. With no styling arguments, highlighting uses the theme
-highlight color. `color="none"` makes the fill transparent while preserving the
-border; `alpha=0` hides both. Sizes, border widths, and padding use points.
+Bar fill, `bordercolor`, and `borderwidth` are independent; border settings are also
+available in `add_data()`. Like lines, highlighted bars use the theme highlight
+color even when border or opacity options are supplied. Other properties retain
+their existing settings; repeated calls change only supplied properties and
+preserve earlier fill/border overrides. To keep a particular fill while changing
+the border, pass that fill explicitly with `color`. `color="none"` makes the fill
+transparent; specify `bordercolor` for a visible outline. `opacity` ranges from
+0 (invisible) to 1 (fully opaque); `None` keeps the current setting. For bars,
+it affects both fill and border. Sizes, border widths, and label spacing use points.
 
-Labels default to plotted values with zero decimal places. Common formatting
-does not require Python format strings:
+Labels preserve fractional values by default and remove unnecessary trailing
+zeros: `0.88` remains `0.88`, `0.004` remains `0.004`, and `80.0` becomes `80`.
+Common formatting does not require Python format strings:
 
 ```python
 chart.label(format="percent")                         # 0.88 -> 88%
@@ -192,14 +198,15 @@ chart.label(text="{series}: {value}", thousands=True)  # Custom text
 
 `format` accepts `"number"` or `"percent"`; percentage formatting multiplies
 ratios by 100, so data already containing 88 would display as 8800%.
-`decimals` defaults to 0 and must be a non-negative integer. `thousands` defaults
-to False. `content` accepts `"value"`, `"series"`, or `"both"`.
+`decimals` sets an explicit, non-negative number of decimal places; omit it to
+preserve precision. `thousands` defaults to False and changes only grouping.
+`content` accepts `"value"`, `"series"`, or `"both"`.
 Custom `text` remains available with friendly formatting: `{value}` receives the
 formatted number. Use that placeholder without an additional numeric format spec.
 `content` and `text` are alternatives.
 
-Advanced Python-style `fmt` and `text` templates remain supported when friendly
-options are not supplied. `fmt` cannot be combined with friendly options or `text`:
+For advanced formatting, use numeric format codes directly in `text` instead
+of supplying `format`, `decimals`, or `thousands` in the same call:
 
 ```python
 chart.label(text="{series}: {value:,.0f}")
@@ -209,20 +216,23 @@ chart.label(label_column="caption", text="{value:,.0f} - {label}")
 
 `{series}` uses the legend label, falling back to the value-column key.
 `{value}` is the plotted value; `{label}` comes from `label_column`.
-Missing label-column values omit the label; missing plotted line points are
-skipped. Configure text with `color`, `fontsize`, `fontweight`, and `padding`.
+Missing captions used by the text omit the label; missing plotted line points
+are skipped. Configure text with `color`, `fontsize`, `fontweight`, and `spacing`.
 Line labels automatically try above, below, right, and left of the point, with
 clearance based on marker and text size. They avoid drawn line segments when a
-clear candidate exists, preferring positions inside the axes. `padding` sets the
-initial gap; more clearance is tried when needed. An explicit `(x, y)` `offset`
+clear candidate exists, preferring positions inside the axes. `spacing` sets the
+initial gap (6 points by default); more clearance is tried when needed.
+An explicit `(x, y)` `offset`
 in points bypasses automatic placement. Labels inherit theme
-typography; line labels use the series color, bar labels use the theme axis color,
-unless explicitly overridden.
+typography; line labels inherit a highlighted point's color, otherwise the line's
+color. Inside bar labels automatically use
+black or white for contrast with the visible fill; outside bar labels use the
+theme axis color. An explicit label color overrides these defaults.
 
 Bar labels default to outside for grouped bars and inside for stacked bars.
 Inside labels use segment centers and omit zero-height segments. Outside labels
 use segment ends, including negative values, and the baseline for zero-height
-segments. Padding affects outside bar labels only. Bar placement is unchanged.
+segments. Spacing affects outside bar labels only.
 Line placement is local, not a global label-collision solver: it does not avoid
 other labels, legends, or frame text. If no candidate is clear, it uses the one
 intersecting the fewest lines. No automatic axis expansion is performed; use
@@ -230,14 +240,28 @@ explicit offsets or limits for crowded charts.
 
 Requests apply to already-added series. Selections follow data values through
 category/source-row reordering. Unknown selections raise `ValueError`.
-Later highlights override supplied properties; later labels replace earlier
-labels on overlapping observations. Repeated display/export replaces artists
-rather than duplicating them.
+Later highlights and labels update only supplied, non-`None` options on their
+selections; other settings and labels outside the selection are unchanged.
+Newly selected data receives the normal defaults. For example:
+
+```python
+chart.label(at=["Q4"], format="percent", decimals=1, color="navy")
+chart.label(at=["Q4"], fontsize=12)  # Keeps percentage formatting and navy text
+```
+
+Changing `content` replaces earlier custom text; supplying `text` replaces
+earlier content presets. A new custom numeric template replaces earlier number
+options. To switch from a custom numeric template to ordinary formatting, supply
+updated `text` with a plain `{value}`, or a `content` preset, along with the number
+options. Conflicting instructions in the same call raise `ValueError`.
+Repeated display/export replaces artists rather than duplicating them.
 
 **API migration:** `mark_points()` and `label_ends()` have been removed. Replace
 `mark_points(at=...)` with `highlight(at=...)`, `mark_points()` with
-`highlight(at=df[x].iloc[[-1]])`, and `label_ends(fmt)` with
-`label(at=df[x].iloc[[-1]], fmt=fmt)`, where `x` is the plotted x-column key.
+`highlight(at=df[x].iloc[[-1]])`, and `label_ends()` with
+`label(at=df[x].iloc[[-1]])`, where `x` is the plotted x-column key.
+Use `spacing` instead of label `padding`, and `text="{value:,.0f}"` instead of
+`fmt="{:,.0f}"`. Omitted decimal precision now preserves fractional values.
 New highlights use theme-based emphasis. There is no separate endpoint selector.
 
 ## Examples
@@ -248,9 +272,12 @@ For more examples, explore the demo notebooks:
   orientation, category ordering, and highlighting.
 - [Line charts](snippets/line_chart_demo.ipynb): comparisons, end labels, and
   point markers.
-- [Highlighting and labels](snippets/highlighting_demo.ipynb): self-contained,
-  editable examples for selected points, series names, outlined bars, grouped
-  and stacked labels, custom label columns, and export.
+- [Highlighting](snippets/highlighting_demo.ipynb): parameter reference and
+  focused examples for line/point emphasis, bar fills and borders, opacity,
+  editable playgrounds, and export.
+- [Direct labels](snippets/labeling_demo.ipynb): parameter reference and
+  focused examples for label content, number formatting, placement, grouped
+  and stacked bars, custom text columns, and export.
 - [Themes](snippets/theme_demo.ipynb): a side-by-side explore, explain, and ALDI
   custom-theme comparison using the public chart API, semantic color roles,
   typography, backgrounds, and export.

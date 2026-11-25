@@ -18,13 +18,15 @@ class _HighlightStyle(TypedDict, total=False):
     """Optional appearance overrides; omitted properties remain unchanged."""
 
     color: ColorType
-    edgecolor: ColorType
+    markerbordercolor: ColorType
+    bordercolor: ColorType
     linewidth: float
-    alpha: float
+    borderwidth: float
+    opacity: float
     linestyle: str
     marker: str
     markersize: float
-    edgewidth: float
+    markerborderwidth: float
 
 
 @dataclass(frozen=True)
@@ -43,28 +45,31 @@ class _HighlightRequest:
 class _LabelRequest:
     """Store direct-label content, selection, and appearance settings.
 
-    observations uses the same data-value selection as highlights.
-    fmt formats plotted values; text supplies a complete label template, with
-    label_column providing optional separate-column content. Unspecified text
-    appearance is resolved by the chart and its stylist when rendered.
-    value_format stores the number specification resolved from friendly options,
-    applied to the plotted value before inserting it into text.
+    observations uses the same data-value selection as highlights. None-valued
+    options keep earlier settings when requests overlap. Number options apply
+    to values both on their own and within text templates.
 
-    placement applies to bars; offset applies to lines. Both offset and padding
+    placement applies to bars; offset applies to lines. Both offset and spacing
     are in points. This record stores settings without formatting or drawing.
     """
 
     observations: tuple[Hashable, ...] | None
-    fmt: str | None = None
+    format: Literal["number", "percent"] | None = None
+    decimals: int | None = None
+    thousands: bool | None = None
+    content: Literal["value", "series", "both"] | None = None
     text: str | None = None
     label_column: Hashable | None = None
     color: ColorType | None = None
     fontsize: float | None = None
     fontweight: str | int | None = None
-    padding: float = 6
+    spacing: float | None = None
     placement: Placement | None = None
     offset: tuple[float, float] | None = None
-    value_format: str | None = None
+
+    @property
+    def effective_spacing(self) -> float:
+        return 6 if self.spacing is None else self.spacing
 
 
 class Series:

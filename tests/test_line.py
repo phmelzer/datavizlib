@@ -108,7 +108,7 @@ class TestLineChartLabel:
 
     def test_label_at_annotates_last_selected_value(self, chart, df):
         chart.add_data(df, x="year", y="sales")
-        chart.label(at=df["year"].iloc[[-1]], fmt="{:.1f}")
+        chart.label(at=df["year"].iloc[[-1]], decimals=1)
 
         chart._render()
 
@@ -121,7 +121,7 @@ class TestLineChartLabel:
         chart.add_data(df.assign(other=[1, 2, 3]), x="year", y="other")
         assert chart.label(
             y="sales", at=df["year"].iloc[[0, -1]], text="{series}: {value:.1f}",
-            color="navy", fontsize=12, fontweight="bold", padding=9,
+            color="navy", fontsize=12, fontweight="bold", spacing=9,
         ) is chart
         chart._render()
         labels = chart.frame.ax.texts
@@ -141,9 +141,9 @@ class TestLineChartLabel:
 
     @pytest.mark.parametrize("kwargs", [
         {"at": [1999]}, {"at": []}, {"at": "2020"},
-        {"fmt": "{:.0f}", "text": "{series}"},
+        {"decimals": 1, "text": "{value:.0f}"},
         {"text": "{unknown}"}, {"text": "{label}"}, {"label_column": "missing"},
-        {"fmt": "invalid"}, {"fontsize": 0}, {"padding": -1},
+        {"text": "{value:invalid}"}, {"fontsize": 0}, {"spacing": -1},
     ])
     def test_invalid_labels_do_not_change_configuration(self, chart, df, kwargs):
         chart.add_data(df, x="year", y="sales")
@@ -174,6 +174,22 @@ class TestLineChartLabel:
         assert label.get_position() == (-9, 0)
         assert label.get_ha() == "right"
 
+    def test_labels_follow_point_colors_unless_explicitly_overridden(self, chart, df):
+        chart.add_data(df, x="year", y="sales")
+        chart.highlight(at=[2021], color="red")
+        chart.label(at=[2020, 2021])
+        chart._render()
+        assert [label.get_color() for label in chart.frame.ax.texts] == [
+            chart.theme.data_color, "red",
+        ]
+
+        chart.label(at=[2021], color="navy")
+        chart.highlight(at=[2021], color="green")
+        chart.save(BytesIO(), format="svg")
+        assert [label.get_color() for label in chart.frame.ax.texts] == [
+            chart.theme.data_color, "navy",
+        ]
+
     def test_automatic_labels_clear_the_line_and_selected_markers(self):
         data = pd.DataFrame({
             "quarter": ["Q1", "Q2", "Q3", "Q4"],
@@ -181,8 +197,8 @@ class TestLineChartLabel:
         })
         chart = LineChart(look="explore", x_label="Quarter", y_label="Completion rate")
         chart.add_data(data, x="quarter", y="completion")
-        chart.highlight(at=["Q2", "Q4"], edgecolor="navy", marker="X", markersize=8)
-        chart.label(at=["Q2", "Q4"], fmt="{:.0%}")
+        chart.highlight(at=["Q2", "Q4"], markerbordercolor="navy", marker="X", markersize=8)
+        chart.label(at=["Q2", "Q4"], format="percent", decimals=0)
         chart.limit(y=(0.80, 0.95))
         chart._render()
         renderer = chart.frame.fig._get_renderer()
@@ -254,7 +270,9 @@ class TestLineChartHighlight:
     def test_point_overrides_merge_and_preserve_baseline_markers(self, chart, df):
         chart.add_data(df, x="year", y="sales", marker="o", color="grey")
         chart.highlight(at=[2020, 2021], color="navy", marker="D", markersize=9)
-        chart.highlight(at=[2021], edgecolor="red", edgewidth=2, alpha=0.5)
+        chart.highlight(
+            at=[2021], markerbordercolor="red", markerborderwidth=2, opacity=0.5
+        )
         chart._render()
         line, first, second = chart.frame.ax.lines
         assert line.get_markevery() == [2]
@@ -317,7 +335,7 @@ class TestLineChartHighlight:
             df, x="year", y="sales", linestyle="dotted", marker="D",
             markersize=8, alpha=0.5,
         )
-        chart.highlight(color="red", edgecolor="black", edgewidth=2)
+        chart.highlight(color="red", markerbordercolor="black", markerborderwidth=2)
         chart.highlight(linewidth=3)
         chart._render()
 
@@ -331,11 +349,26 @@ class TestLineChartHighlight:
         assert line.get_markeredgewidth() == 2
         assert line.get_alpha() == 0.5
 
+    @pytest.mark.parametrize("opacity", [0, 0.5])
+    def test_whole_series_opacity_preserves_unselected_series(self, chart, df, opacity):
+        chart.add_data(df, x="year", y="sales", alpha=0.75)
+        chart.add_data(df.assign(other=[1, 2, 3]), x="year", y="other")
+        chart.highlight(y="sales", opacity=opacity)
+        chart.highlight(y="sales", linewidth=3, opacity=None)
+        chart._render()
+
+        selected, other = chart.frame.ax.lines
+        assert selected.get_alpha() == opacity
+        assert selected.get_linewidth() == 3
+        assert other.get_alpha() == 1
+        assert other.get_linewidth() == 2
+
     @pytest.mark.parametrize("kwargs", [
         {"at": [1999]}, {"at": []}, {"at": "2020"}, {"y": "missing"},
         {"at": [2020], "linewidth": 3}, {"at": [2020], "linestyle": "dashed"},
-        {"color": "invalid"}, {"markersize": -1}, {"alpha": 2},
-        {"marker": "invalid"}, {"edgewidth": float("nan")},
+        {"color": "invalid"}, {"markersize": -1}, {"opacity": 2},
+        {"marker": "invalid"}, {"markerborderwidth": float("nan")},
+        {"markerbordercolor": "invalid"},
     ])
     def test_invalid_highlights_do_not_change_configuration(self, chart, df, kwargs):
         chart.add_data(df, x="year", y="sales")

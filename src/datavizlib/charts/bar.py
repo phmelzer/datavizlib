@@ -1,4 +1,5 @@
 from collections.abc import Hashable, Iterable
+from dataclasses import replace
 from typing import Literal, Self
 
 import numpy as np
@@ -126,8 +127,8 @@ class BarChart(Chart):
         color: ColorType | list[ColorType] | None = None,
         alpha: float = 1.0,
         *,
-        edgecolor: ColorType | None = None,
-        linewidth: float | None = None,
+        bordercolor: ColorType | None = None,
+        borderwidth: float | None = None,
     ) -> Self:
         """
         Add a bar series and return self for method chaining.
@@ -144,8 +145,8 @@ class BarChart(Chart):
             color: One Matplotlib color, a list matching the rows, or None for
                 the Theme's data_color. Resolved here and kept for drawing.
             alpha: Finite transparency between 0 and 1, inclusive.
-            edgecolor: Optional border color, independent of the fill.
-            linewidth: Optional non-negative border width in points.
+            bordercolor: Optional border color, independent of the fill.
+            borderwidth: Optional non-negative border width in points.
                 Use color="none" with a visible border for outlined bars.
 
         Returns:
@@ -173,10 +174,10 @@ class BarChart(Chart):
         elif not is_color_like(color):
             raise ValueError("color must be a valid matplotlib color")
         borders: _HighlightStyle = {}
-        if edgecolor is not None:
-            borders["edgecolor"] = edgecolor
-        if linewidth is not None:
-            borders["linewidth"] = linewidth
+        if bordercolor is not None:
+            borders["bordercolor"] = bordercolor
+        if borderwidth is not None:
+            borders["borderwidth"] = borderwidth
         self._validate_highlight_style(borders)
         self.series.append(
             Series(df, category, value, color, label=label, alpha=alpha, **borders)
@@ -253,41 +254,44 @@ class BarChart(Chart):
         *,
         color: ColorType | None = None,
         value: Hashable | list[Hashable] | None = None,
-        edgecolor: ColorType | None = None,
-        linewidth: float | None = None,
-        alpha: float | None = None,
+        bordercolor: ColorType | None = None,
+        borderwidth: float | None = None,
+        opacity: float | None = None,
     ) -> Self:
-        """Change bar fills, borders, or opacity, without adding text.
+        """Change the visual appearance of selected data in the chart.
 
-        Call add_data() first. With no appearance options, fills selected bars
-        with the theme's highlight color. Setting only borders or opacity keeps
-        the fill unchanged. Unselected bars keep their appearance.
+        Select individual bars or whole series and customize their color,
+        border, and opacity.
+
+        Call add_data() first. Highlighting does not add labels.
+        Selected bars use the theme's highlight color
+        unless you choose another fill. Other appearance settings stay as they
+        are. Unselected bars keep their appearance.
 
         Examples:
             chart.highlight(categories=["West"], value="actual")
-            chart.highlight(value="forecast", color="none", edgecolor="navy", linewidth=2)
+            chart.highlight(value="forecast", color="none", bordercolor="navy", borderwidth=2)
 
         Args:
             categories: Category values to highlight, such as ["West"].
                 None selects all categories. Pass a non-empty collection,
                 not a single string.
             color: Fill color, such as "navy" or "#4472C4". Use "none" for a
-                transparent interior with a visible border. None keeps the fill
-                when other appearance options are supplied; otherwise it uses
-                the theme's highlight color.
+                transparent interior; set bordercolor for a visible outline.
+                None uses the theme's highlight color, or keeps a fill chosen
+                by an earlier highlight.
             value: Value-column name or list of names. None selects all added
                 series. Use column names, not legend labels. Series sharing
                 a column name are all selected.
-            edgecolor: Border color. None keeps the current border color.
-            linewidth: Border thickness in points, zero or greater.
+            bordercolor: Border color. None keeps the current border color.
+            borderwidth: Border thickness in points, zero or greater.
                 None keeps the current thickness; bar size is unchanged.
-            alpha: Opacity from 0 (invisible) to 1 (opaque), for both fill and
+            opacity: Visibility from 0 (invisible) to 1 (fully opaque), for fill and
                 border. None keeps the current opacity. To keep a visible
-                outline, use color="none" rather than alpha=0.
+                outline, use color="none" rather than opacity=0.
 
-        Later calls change only supplied options. Calling without appearance
-        options applies the theme's highlight color again. Selections follow
-        category values if you reorder the chart or data.
+        Later calls change only supplied options, keeping earlier fill and border
+        choices. Selections follow category values if you reorder the chart or data.
 
         Returns:
             This chart for method chaining.
@@ -301,14 +305,12 @@ class BarChart(Chart):
         style: _HighlightStyle = {}
         if color is not None:
             style["color"] = color
-        if edgecolor is not None:
-            style["edgecolor"] = edgecolor
-        if linewidth is not None:
-            style["linewidth"] = linewidth
-        if alpha is not None:
-            style["alpha"] = alpha
-        if not style:
-            style["color"] = self.theme.highlight_color
+        if bordercolor is not None:
+            style["bordercolor"] = bordercolor
+        if borderwidth is not None:
+            style["borderwidth"] = borderwidth
+        if opacity is not None:
+            style["opacity"] = opacity
         self._validate_highlight_style(style)
         for item in selected:
             self._validate_data(item.df, item.x, item.y)
@@ -326,21 +328,23 @@ class BarChart(Chart):
         decimals: int | None = None,
         thousands: bool | None = None,
         content: Literal["value", "series", "both"] | None = None,
-        fmt: str | None = None,
         text: str | None = None,
         label_column: Hashable | None = None,
         placement: Placement | None = None,
         color: ColorType | None = None,
         fontsize: float | None = None,
         fontweight: str | int | None = None,
-        padding: float = 6,
+        spacing: float | None = None,
     ) -> Self:
-        """Label bars with values, series names, or your own text.
+        """Add text labels to selected data in the chart.
 
-        Call add_data() first. By default, labels show values rounded to whole
-        numbers: outside grouped bars and inside stacked bars. Works in either
-        orientation, including negative values. Adding labels does not highlight
-        the bars.
+        Choose values, series names, or your own text for bars.
+        Call add_data() first. Values retain their fractional precision unless
+        decimals is supplied. Labels go outside grouped bars and inside stacked
+        bars by default, in either orientation, including for negative values.
+        Adding labels does not highlight the bars. Later calls update only
+        supplied, non-None options; other label settings stay unchanged.
+        The defaults below apply to newly labeled bars.
 
         Examples:
             chart.label(categories=["West"], thousands=True, placement="outside")
@@ -356,47 +360,48 @@ class BarChart(Chart):
             format: "number" (default) or "percent". Percent turns 0.88 into 88%;
                 it does not guess whether your data is already a percentage.
                 None uses number formatting. Axis ticks are unaffected.
-            decimals: Decimal places, zero or greater. None defaults to 0.
+            decimals: Decimal places, a whole number zero or greater.
+                None preserves the value's precision, trimming trailing zeros.
             thousands: Add thousands separators, such as 1,250.
                 None defaults to False.
             content: "value", "series", or "both" (for example "Actual: 180").
                 Names come from the label passed to add_data(), falling back to
                 the column name. None shows values unless text or label_column
                 chooses other content.
-            fmt: Advanced number format, such as "{:,.1f}" or ",.1f".
-                None uses the normal formatting options.
             text: Your own template, such as "{series}: {value}".
                 Supports {series}, {value}, and {label}; {label} requires
                 label_column. None uses content, label_column, or values.
-            label_column: Column containing text for {label}. With no fmt, text,
-                or content, labels show this column instead of plotted values.
+            label_column: Column containing text for {label}. With no text or
+                content, labels show this column instead of plotted values.
                 None uses no extra column.
             placement: "inside" centers labels in each bar or stacked segment;
                 "outside" places them beyond its end, including for negative
                 values. None defaults to outside for grouped bars, inside for
                 stacks. Zero-length bars get no inside label; outside labels
                 appear at their baseline.
-            color: Text color. None uses the theme's axis color, not the bar
-                fill. Choose a contrasting color for inside labels.
+            color: Text color. None chooses black or white for contrast with the
+                visible fill for inside labels. Outside labels use the theme's
+                axis color. An explicit color always overrides these defaults.
             fontsize: Text size in points, greater than zero.
                 None uses the theme's tick-label size.
             fontweight: "normal", "bold", or another Matplotlib font weight.
                 None defaults to "normal". The theme supplies the font family.
-            padding: Outward spacing in points for outside labels (default 6),
-                zero or greater. Ignored for inside labels.
+            spacing: Outward gap in points for outside labels, zero or greater.
+                None defaults to 6. Ignored for inside labels.
 
         Formatting:
             Use format, decimals, and thousands for everyday number formatting.
-            Choose content or text, not both. Advanced fmt cannot be combined
-            with format, decimals, thousands, content, or text. When using text
-            with format, decimals, or thousands, write {value} without a numeric
-            format spec. Otherwise, templates such as "{value:.1f}" are supported.
+            Choose content or text, not both. Values use the same formatting
+            inside text as on their own. Advanced templates such as
+            "{value:+.1f}" are alternatives to format, decimals, and thousands;
+            do not supply both in one call. A new custom numeric template replaces
+            earlier number options. To switch back, supply text with a plain
+            {value}, or choose a content preset, with the regular number options.
 
         Notes:
-            Labeling the same bar again replaces its previous text and styling;
-            include every option you want to keep. Missing label-column values
-            are skipped. Labels can overlap or extend beyond the axes.
-            Use placement, padding, or limit(value=...) to adjust crowded charts.
+            Missing captions used by the text are skipped. Labels can overlap
+            or extend beyond the axes. Use placement, spacing, or limit(value=...)
+            to adjust crowded charts.
 
         Returns:
             This chart for method chaining.
@@ -406,37 +411,25 @@ class BarChart(Chart):
                 formatting options conflict, or an appearance option is invalid.
         """
         selected = self._select_series(value, "value")
-        text, value_format = self._label_options(
+        if placement is not None and placement not in ("inside", "outside"):
+            raise ValueError("placement must be 'inside' or 'outside'.")
+        request = _LabelRequest(
+            observations=self._normalize_observations(categories, "categories"),
             format=format,
             decimals=decimals,
             thousands=thousands,
             content=content,
-            fmt=fmt,
-            text=text,
-        )
-        if placement is not None and placement not in ("inside", "outside"):
-            raise ValueError("placement must be 'inside' or 'outside'.")
-        if label_column is not None and fmt is None and text is None:
-            text = "{label}"
-        request = _LabelRequest(
-            observations=self._normalize_observations(categories, "categories"),
-            fmt=fmt,
             text=text,
             label_column=label_column,
             color=color,
             fontsize=fontsize,
             fontweight=fontweight,
-            padding=padding,
-            placement=placement or ("inside" if self._stacked else "outside"),
-            value_format=value_format,
+            spacing=spacing,
+            placement=placement,
         )
-        self._validate_label(request)
         for item in selected:
             self._validate_data(item.df, item.x, item.y)
-            for row in self._observation_rows(item, request.observations):
-                self._format_label(item, row, request)
-        for item in selected:
-            item.labels.append(request)
+        self._add_label_request(selected, request)
         return self
 
     def _draw_marks(self) -> None:
@@ -602,6 +595,10 @@ class BarChart(Chart):
                 clip_on=self._clip_on,
                 **item.style,
             )
+            if "bordercolor" in style:
+                style["edgecolor"] = style.pop("bordercolor")
+            if "borderwidth" in style:
+                style["linewidth"] = style.pop("borderwidth")
             if self._orientation == "vertical":
                 plotted = ax.bar(offsets, values, bar_width, bottom=baseline, **style)
             else:
@@ -620,26 +617,21 @@ class BarChart(Chart):
         styles: dict[int, _HighlightStyle] = {}
         for request in item.highlights:
             for row in self._observation_rows(item, request.observations):
-                styles.setdefault(row, {}).update(request.style)
+                styles.setdefault(
+                    row, {"color": self.theme.highlight_color}
+                ).update(request.style)
         return styles
-
-    def _resolve_labels(self, item: Series) -> dict[int, _LabelRequest]:
-        labels: dict[int, _LabelRequest] = {}
-        for request in item.labels:
-            for row in self._observation_rows(item, request.observations):
-                labels[row] = request
-        return labels
 
     @staticmethod
     def _style_bar(bar: Rectangle, style: _HighlightStyle) -> None:
         if "color" in style:
             bar.set_facecolor(style["color"])
-        if "edgecolor" in style:
-            bar.set_edgecolor(style["edgecolor"])
-        if "linewidth" in style:
-            bar.set_linewidth(style["linewidth"])
-        if "alpha" in style:
-            bar.set_alpha(style["alpha"])
+        if "bordercolor" in style:
+            bar.set_edgecolor(style["bordercolor"])
+        if "borderwidth" in style:
+            bar.set_linewidth(style["borderwidth"])
+        if "opacity" in style:
+            bar.set_alpha(style["opacity"])
 
     def _bar_label_position(
         self, bar: Rectangle, request: _LabelRequest
@@ -657,21 +649,26 @@ class BarChart(Chart):
         if vertical:
             return (
                 (bar.get_x() + bar.get_width() / 2, bar.get_y() + length),
-                (0, sign * request.padding), "center", "top" if sign < 0 else "bottom",
+                (0, sign * request.effective_spacing), "center", "top" if sign < 0 else "bottom",
             )
         return (
             (bar.get_x() + length, bar.get_y() + bar.get_height() / 2),
-            (sign * request.padding, 0), "right" if sign < 0 else "left", "center",
+            (sign * request.effective_spacing, 0), "right" if sign < 0 else "left", "center",
         )
 
     def _draw_bar_label(
         self, item: Series, row: int, bar: Rectangle, request: _LabelRequest
     ) -> None:
+        if request.placement is None:
+            request = replace(request, placement="inside" if self._stacked else "outside")
         content = self._format_label(item, row, request)
         position = self._bar_label_position(bar, request)
         if content is None or position is None:
             return
         xy, offset, ha, va = position
+        color = request.color
+        if color is None and request.placement == "inside":
+            color = self._stylist.contrasting_text_color(bar.get_facecolor())
         artist = self.frame.ax.annotate(
             content,
             xy=xy,
@@ -681,7 +678,7 @@ class BarChart(Chart):
             va=va,
             clip_on=False,
             **self._stylist.label_style(
-                color=request.color,
+                color=color,
                 fontsize=request.fontsize,
                 fontweight=request.fontweight,
             ),

@@ -39,13 +39,14 @@ Explore uses grey for every foreground role. Explain uses grey for data, axes,
 ticks, subtitle, and footnote, with blue highlights and a black title. Both have
 white backgrounds and no separate muted-data role. Custom themes can still
 override each role independently.
-Line highlighting defaults to the theme highlight color independently of other
+Highlighting defaults to the theme highlight color independently of other
 styling arguments; repeated calls merge supplied properties without resetting
-earlier overrides. Bar highlighting without styling arguments uses the theme
-highlight color; border-only changes preserve the fill. Explicit settings leave
-unselected data unchanged. `Frame.build()` applies figure/axes backgrounds and styles
+earlier overrides. Other properties retain their existing settings, and
+unselected data is unchanged. `Frame.build()` applies figure/axes backgrounds and styles
 titles, supporting text, labels, ticks, offsets, and legends with the theme's
-font family. Direct labels use the same family. Rendering and saving share the
+font family. Direct labels use the same family. Inside bar labels choose black or
+white for contrast with the fill and chart backgrounds unless a text color is
+explicitly supplied. Rendering and saving share the
 same styling path; explicit Matplotlib export overrides remain supported.
 
 ## Chart lifecycle
@@ -60,13 +61,18 @@ selectors and control rendering and placement. `Stylist` resolves text appearanc
 and number formatting without inspecting series data. `Series` is storage, not a
 rendering or selection engine.
 
-Friendly label options (`format`, `decimals`, `thousands`, and `content`) resolve
-into the existing label settings. `Chart` combines content/templates, while
-`Stylist` builds number specifications. Custom text can include the formatted
-value; no additional formatter objects or configuration hierarchy are introduced.
+Label requests retain supplied options so `Chart` can merge overlapping
+selections without resetting unrelated settings. The merged requests are
+validated before any new request is stored. Content presets and custom templates
+are alternatives; explicit numeric templates replace earlier ordinary number
+options. `Stylist` formats plain values and `{value}` consistently, preserving
+fractional precision unless `decimals` is supplied. `spacing` controls the gap
+from data, with an effective default of 6 points. No additional public formatter
+objects or configuration hierarchy are introduced.
 
 Line point styling stays in `LineChart`; `at` selects x-values for both markers
 and labels, including first/last observations selected explicitly from the data.
+Line labels inherit point highlight colors unless their text color is explicit.
 Bar labels use the actual
 rectangles drawn by `BarChart`, preserving grouped/stacked geometry and signs in
 both orientations. User settings are validated when configured; retained data

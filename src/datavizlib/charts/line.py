@@ -141,13 +141,17 @@ class LineChart(Chart):
         linestyle: str | None = None,
         marker: str | None = None,
         markersize: float | None = None,
-        edgecolor: ColorType | None = None,
-        edgewidth: float | None = None,
-        alpha: float | None = None,
+        markerbordercolor: ColorType | None = None,
+        markerborderwidth: float | None = None,
+        opacity: float | None = None,
     ) -> Self:
-        """Highlight lines or selected points, without adding text.
+        """Change the visual appearance of selected data in the chart.
 
-        Call add_data() first. Highlights use the theme's highlight color unless
+        Select individual points or whole lines and customize their appearance
+        with color, line styles, markers, and opacity.
+
+        Call add_data() first. Highlighting does not add labels.
+        Highlights use the theme's highlight color unless
         you choose another color. Other appearance settings stay as they are.
         Later calls change only the options you supply, keeping earlier overrides.
         Highlighting selected points changes their markers, not the connecting line.
@@ -174,11 +178,12 @@ class LineChart(Chart):
                 no marker was set.
             markersize: Marker size in points, zero or greater.
                 None keeps the current size (initially 6).
-            edgecolor: Marker-border color. None keeps the current border color,
+            markerbordercolor: Color around markers, not the connecting line.
+                None keeps the current border color,
                 or Matplotlib's default if none was set.
-            edgewidth: Marker-border thickness in points, zero or greater.
+            markerborderwidth: Thickness around markers in points, zero or greater.
                 None keeps the current width, or Matplotlib's default.
-            alpha: Opacity from 0 (invisible) to 1 (opaque).
+            opacity: Visibility from 0 (invisible) to 1 (fully opaque).
                 None keeps the current opacity.
 
         Selected x-values must exist in every chosen line. Missing data points
@@ -197,7 +202,7 @@ class LineChart(Chart):
             linewidth is not None or linestyle is not None
         ):
             raise ValueError(
-                "Selected points cannot style line segments; use edgewidth for marker borders."
+                "Selected points cannot style line segments; use markerborderwidth for marker borders."
             )
         style: _HighlightStyle = {}
         if color is not None:
@@ -210,12 +215,12 @@ class LineChart(Chart):
             style["marker"] = marker
         if markersize is not None:
             style["markersize"] = markersize
-        if edgecolor is not None:
-            style["edgecolor"] = edgecolor
-        if edgewidth is not None:
-            style["edgewidth"] = edgewidth
-        if alpha is not None:
-            style["alpha"] = alpha
+        if markerbordercolor is not None:
+            style["markerbordercolor"] = markerbordercolor
+        if markerborderwidth is not None:
+            style["markerborderwidth"] = markerborderwidth
+        if opacity is not None:
+            style["opacity"] = opacity
         self._validate_highlight_style(style)
         if marker is not None:
             MarkerStyle(marker)
@@ -236,20 +241,23 @@ class LineChart(Chart):
         decimals: int | None = None,
         thousands: bool | None = None,
         content: Literal["value", "series", "both"] | None = None,
-        fmt: str | None = None,
         text: str | None = None,
         label_column: Hashable | None = None,
         color: ColorType | None = None,
         fontsize: float | None = None,
         fontweight: str | int | None = None,
-        padding: float = 6,
+        spacing: float | None = None,
         offset: tuple[float, float] | None = None,
     ) -> Self:
-        """Label line points with values, series names, or your own text.
+        """Add text labels to selected data in the chart.
 
-        Call add_data() first. By default, labels show values rounded to whole
-        numbers, use the line's color, and are positioned automatically.
-        Adding labels does not highlight the points.
+        Choose values, series names, or your own text for line points.
+        Call add_data() first. Values retain their fractional precision unless
+        decimals is supplied. Labels inherit the point's highlighted color or
+        the line's color, and are positioned automatically.
+        Adding labels does not highlight the points. Later calls update only
+        supplied, non-None options; other label settings stay unchanged.
+        The defaults below apply to newly labeled points.
 
         Examples:
             chart.label(at=["Q2", "Q4"], format="percent", decimals=1)
@@ -264,29 +272,28 @@ class LineChart(Chart):
             format: "number" (default) or "percent". Percent turns 0.88 into 88%;
                 it does not guess whether your data is already a percentage.
                 None uses number formatting. Axis ticks are unaffected.
-            decimals: Decimal places, zero or greater. None defaults to 0.
+            decimals: Decimal places, a whole number zero or greater.
+                None preserves the value's precision, trimming trailing zeros.
             thousands: Add thousands separators, such as 1,250.
                 None defaults to False.
             content: "value", "series", or "both" (for example "Actual: 180").
                 Names come from the label passed to add_data(), falling back to
                 the column name. None shows values unless text or label_column
                 chooses other content.
-            fmt: Advanced number format, such as "{:,.1f}" or ",.1f".
-                None uses the normal formatting options.
             text: Your own template, such as "{series}: {value}".
                 Supports {series}, {value}, and {label}; {label} requires
                 label_column. None uses content, label_column, or values.
-            label_column: Column containing text for {label}. With no fmt, text,
-                or content, labels show this column instead of plotted values.
+            label_column: Column containing text for {label}. With no text or
+                content, labels show this column instead of plotted values.
                 None uses no extra column.
-            color: Text color. None uses the line's color, not the color of
-                an individually highlighted point.
+            color: Text color. None inherits a highlighted point's color,
+                otherwise the line's color. Explicit label colors always win.
             fontsize: Text size in points, greater than zero.
                 None uses the theme's tick-label size.
             fontweight: "normal", "bold", or another Matplotlib font weight.
                 None defaults to "normal". The theme supplies the font family.
-            padding: Gap from the point/marker in points (default 6), zero or
-                greater. Automatic placement may use more space.
+            spacing: Gap from the point/marker in points, zero or greater.
+                None defaults to 6. Automatic placement may use more space.
                 Ignored when offset is set.
             offset: (x, y) distance from the point in points. Positive values move
                 right/up; negative values move left/down. None places labels
@@ -294,15 +301,16 @@ class LineChart(Chart):
 
         Formatting:
             Use format, decimals, and thousands for everyday number formatting.
-            Choose content or text, not both. Advanced fmt cannot be combined
-            with format, decimals, thousands, content, or text. When using text
-            with format, decimals, or thousands, write {value} without a numeric
-            format spec. Otherwise, templates such as "{value:.1f}" are supported.
+            Choose content or text, not both. Values use the same formatting
+            inside text as on their own. Advanced templates such as
+            "{value:+.1f}" are alternatives to format, decimals, and thousands;
+            do not supply both in one call. A new custom numeric template replaces
+            earlier number options. To switch back, supply text with a plain
+            {value}, or choose a content preset, with the regular number options.
 
         Notes:
-            Labeling the same point again replaces its previous text and styling;
-            include every option you want to keep. Selected x-values must exist
-            in every chosen line. Missing data or label-column values are skipped.
+            Selected x-values must exist in every chosen line. Missing data and
+            missing captions used by the text are skipped.
             Labels can still overlap each other or extend beyond the axes.
             Use offset or limit() to adjust crowded charts.
 
@@ -314,34 +322,21 @@ class LineChart(Chart):
                 formatting options conflict, or an appearance option is invalid.
         """
         selected = self._select_series(y, "y")
-        text, value_format = self._label_options(
+        request = _LabelRequest(
+            observations=self._normalize_observations(at, "at"),
             format=format,
             decimals=decimals,
             thousands=thousands,
             content=content,
-            fmt=fmt,
-            text=text,
-        )
-        if label_column is not None and fmt is None and text is None:
-            text = "{label}"
-        request = _LabelRequest(
-            observations=self._normalize_observations(at, "at"),
-            fmt=fmt,
             text=text,
             label_column=label_column,
             color=color,
             fontsize=fontsize,
             fontweight=fontweight,
-            padding=padding,
+            spacing=spacing,
             offset=offset,
-            value_format=value_format,
         )
-        self._validate_label(request)
-        for item in selected:
-            for row in self._observation_rows(item, request.observations):
-                self._format_label(item, row, request)
-        for item in selected:
-            item.labels.append(request)
+        self._add_label_request(selected, request)
         return self
 
     def _resolve_highlights(
@@ -356,10 +351,12 @@ class LineChart(Chart):
             rows = self._observation_rows(item, request.observations)
             if request.observations is None:
                 for key, value in request.style.items():
-                    if key == "edgecolor":
+                    if key == "markerbordercolor":
                         name = "markeredgecolor"
-                    elif key == "edgewidth":
+                    elif key == "markerborderwidth":
                         name = "markeredgewidth"
+                    elif key == "opacity":
+                        name = "alpha"
                     else:
                         name = key
                     style[name] = value
@@ -369,13 +366,6 @@ class LineChart(Chart):
                         row, {"color": self.theme.highlight_color}
                     ).update(request.style)
         return style, points
-
-    def _resolve_labels(self, item: Series) -> dict[int, _LabelRequest]:
-        labels: dict[int, _LabelRequest] = {}
-        for request in item.labels:
-            for row in self._observation_rows(item, request.observations):
-                labels[row] = request
-        return labels
 
     def _draw_highlighted_points(
         self,
@@ -395,9 +385,13 @@ class LineChart(Chart):
                 marker=overrides.get("marker", line_style["marker"] or "o"),
                 markersize=overrides.get("markersize", line_style["markersize"]),
                 color=overrides.get("color", line_style["color"]),
-                markeredgecolor=overrides.get("edgecolor", line_style.get("markeredgecolor")),
-                markeredgewidth=overrides.get("edgewidth", line_style.get("markeredgewidth")),
-                alpha=overrides.get("alpha", line_style["alpha"]),
+                markeredgecolor=overrides.get(
+                    "markerbordercolor", line_style.get("markeredgecolor")
+                ),
+                markeredgewidth=overrides.get(
+                    "markerborderwidth", line_style.get("markeredgewidth")
+                ),
+                alpha=overrides.get("opacity", line_style["alpha"]),
                 zorder=3,
                 clip_on=False,
             )
@@ -405,7 +399,7 @@ class LineChart(Chart):
 
     @staticmethod
     def _label_offset(request: _LabelRequest) -> tuple[tuple[float, float], str]:
-        offset = request.offset if request.offset is not None else (request.padding, 0)
+        offset = request.offset if request.offset is not None else (request.effective_spacing, 0)
         return offset, "right" if offset[0] < 0 else "left"
 
     def _draw_labels(
@@ -422,6 +416,7 @@ class LineChart(Chart):
             if content is None or pd.isna(x):
                 continue
             offset, alignment = self._label_offset(request)
+            point_style = points.get(row, {})
             artist = self.frame.ax.annotate(
                 content,
                 xy=(x, y),
@@ -431,21 +426,25 @@ class LineChart(Chart):
                 va="center",
                 clip_on=False,
                 **self._stylist.label_style(
-                    color=line_style["color"] if request.color is None else request.color,
+                    color=(
+                        point_style.get("color", line_style["color"])
+                        if request.color is None else request.color
+                    ),
                     fontsize=request.fontsize,
                     fontweight=request.fontweight,
                 ),
             )
             self._mark_artists.append(artist)
             if request.offset is None:
-                point_style = points.get(row, {})
                 marker = point_style.get("marker", line_style["marker"])
                 if row in points and not marker:
                     marker = "o"
                 marker_size = point_style.get("markersize", line_style["markersize"])
                 if marker in (None, "", " ", "None", "none"):
                     marker_size = 0
-                self._automatic_labels.append((artist, request.padding + marker_size / 2))
+                self._automatic_labels.append(
+                    (artist, request.effective_spacing + marker_size / 2)
+                )
 
     def _position_labels(self) -> None:
         """Try four directions, increasing clearance when nearby positions collide."""

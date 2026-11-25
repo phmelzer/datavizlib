@@ -7,9 +7,10 @@ Owns adding data, drawing series, and the show/save workflow. Chrome
 
 from abc import ABC, abstractmethod
 from collections.abc import Hashable, Iterable, Sequence
+from dataclasses import fields, replace
 from os import PathLike
 from string import Formatter
-from typing import TYPE_CHECKING, Any, BinaryIO, Literal, Self
+from typing import TYPE_CHECKING, Any, BinaryIO, Self
 
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
@@ -294,62 +295,91 @@ class Chart(ABC):
         return np.flatnonzero(values.isin(observations).to_numpy()).tolist()
 
     def _validate_highlight_style(self, style: "_HighlightStyle") -> None:
-        if "color" in style and not is_color_like(style["color"]):
-            raise ValueError("color must be a single valid matplotlib color.")
-        if "edgecolor" in style and not is_color_like(style["edgecolor"]):
-            raise ValueError("edgecolor must be a single valid matplotlib color.")
+        for name in ("color", "markerbordercolor", "bordercolor"):
+            if name in style and not is_color_like(style[name]):
+                raise ValueError(f"{name} must be a single valid matplotlib color.")
         sizes = (
             ("linewidth", style.get("linewidth")),
+            ("borderwidth", style.get("borderwidth")),
             ("markersize", style.get("markersize")),
-            ("edgewidth", style.get("edgewidth")),
-            ("alpha", style.get("alpha")),
+            ("markerborderwidth", style.get("markerborderwidth")),
+            ("opacity", style.get("opacity")),
         )
         for name, value in sizes:
             if value is not None:
                 if not self._is_finite_number(value) or value < 0:
                     raise ValueError(f"{name} must be a non-negative finite number.")
-                if name == "alpha" and value > 1:
-                    raise ValueError("alpha must be between 0 and 1.")
+                if name == "opacity" and value > 1:
+                    raise ValueError("opacity must be between 0 and 1.")
 
-    def _label_options(
-        self,
-        *,
-        format: Literal["number", "percent"] | None,
-        decimals: int | None,
-        thousands: bool | None,
-        content: Literal["value", "series", "both"] | None,
-        fmt: str | None,
-        text: str | None,
-    ) -> tuple[str | None, str | None]:
-        """Resolve friendly label content and number options without drawing."""
-        friendly = any(
-            option is not None for option in (format, decimals, thousands, content)
+    @staticmethod
+    def _label_template(request: "_LabelRequest") -> str:
+        if request.text is not None:
+            return request.text
+        if request.content == "series":
+            return "{series}"
+        if request.content == "both":
+            return "{series}: {value}"
+        if request.content == "value":
+            return "{value}"
+        return "{label}" if request.label_column is not None else "{value}"
+
+    @staticmethod
+    def _explicit_value_format(text: str) -> bool:
+        return any(
+            field == "value" and (spec or conversion)
+            for _, field, spec, conversion in Formatter().parse(text)
         )
-        if friendly and fmt is not None:
-            raise ValueError("Use fmt or friendly formatting options, not both.")
-        if content is not None:
-            if text is not None:
-                raise ValueError("Use content or text, not both.")
-            if content == "value":
-                text = "{value}"
-            elif content == "series":
-                text = "{series}"
-            elif content == "both":
-                text = "{series}: {value}"
-            else:
-                raise ValueError("content must be 'value', 'series', or 'both'.")
-        value_format = None
-        if friendly:
-            value_format = self._stylist.label_number_format(
-                format="number" if format is None else format,
-                decimals=0 if decimals is None else decimals,
-                thousands=False if thousands is None else thousands,
-            )
-        return text, value_format
+
+    def _merge_label_requests(
+        self, previous: "_LabelRequest | None", request: "_LabelRequest"
+    ) -> "_LabelRequest":
+        if previous is None:
+            return request
+        changes = {
+            field.name: value
+            for field in fields(request)
+            if (value := getattr(request, field.name)) is not None
+        }
+        changes["observations"] = request.observations
+        if request.content is not None:
+            changes["text"] = None
+        elif request.text is not None:
+            changes["content"] = None
+            if self._explicit_value_format(request.text):
+                changes.update(format=None, decimals=None, thousands=None)
+        return replace(previous, **changes)
+
+    def _resolve_labels(self, item: "Series") -> dict[int, "_LabelRequest"]:
+        labels: dict[int, "_LabelRequest"] = {}
+        for request in item.labels:
+            for row in self._observation_rows(item, request.observations):
+                labels[row] = self._merge_label_requests(labels.get(row), request)
+        return labels
+
+    def _add_label_request(
+        self, selected: list["Series"], request: "_LabelRequest"
+    ) -> None:
+        self._validate_label(request)
+        for item in selected:
+            existing = self._resolve_labels(item)
+            for row in self._observation_rows(item, request.observations):
+                merged = self._merge_label_requests(existing.get(row), request)
+                self._validate_label(merged)
+                self._format_label(item, row, merged)
+        for item in selected:
+            item.labels.append(request)
 
     def _validate_label(self, request: "_LabelRequest") -> None:
-        if request.fmt is not None and request.text is not None:
-            raise ValueError("Use either fmt or text, not both.")
+        if request.content not in (None, "value", "series", "both"):
+            raise ValueError("content must be 'value', 'series', or 'both'.")
+        if request.content is not None and request.text is not None:
+            raise ValueError("Use content or text, not both.")
+        self._stylist.label_number_format(
+            format="number" if request.format is None else request.format,
+            decimals=request.decimals,
+            thousands=False if request.thousands is None else request.thousands,
+        )
         if request.text is not None:
             if not isinstance(request.text, str) or not request.text:
                 raise ValueError("text must be a non-empty template.")
@@ -363,28 +393,26 @@ class Chart(ABC):
                 for field in fields
             ):
                 raise ValueError("Label templates accept only {series}, {value}, and {label}.")
-            if "label" in fields and request.label_column is None:
-                raise ValueError("{label} requires label_column.")
-            if request.value_format is not None and any(
-                field == "value" and spec for _, field, spec, _ in parts
+            if (
+                any(
+                    option is not None
+                    for option in (request.format, request.decimals, request.thousands)
+                )
+                and self._explicit_value_format(request.text)
             ):
                 raise ValueError(
-                    "With friendly formatting options, use {value} without a format spec."
+                    "With format, decimals, or thousands, use {value} without a format spec. "
+                    "Supply updated text or content when changing a previous custom format."
                 )
-        if request.fmt is not None:
-            if not isinstance(request.fmt, str) or not request.fmt:
-                raise ValueError("fmt must be a non-empty number format.")
-            try:
-                self._stylist.tick_formatter(request.fmt)(1234.5, 0)
-            except (ValueError, TypeError, KeyError, IndexError) as error:
-                raise ValueError(f"Invalid label number format: {request.fmt!r}.") from error
         if request.color is not None and not is_color_like(request.color):
             raise ValueError("color must be a single valid matplotlib color.")
         if request.fontsize is not None:
             if not self._is_finite_number(request.fontsize) or request.fontsize <= 0:
                 raise ValueError("fontsize must be a positive finite number.")
-        if not self._is_finite_number(request.padding) or request.padding < 0:
-            raise ValueError("padding must be a non-negative finite number.")
+        if request.spacing is not None and (
+            not self._is_finite_number(request.spacing) or request.spacing < 0
+        ):
+            raise ValueError("spacing must be a non-negative finite number.")
         if request.offset is not None:
             if len(request.offset) != 2 or not all(
                 self._is_finite_number(value) for value in request.offset
@@ -396,27 +424,51 @@ class Chart(ABC):
         self, item: "Series", row: int, request: "_LabelRequest"
     ) -> str | None:
         value = item.df[item.y].iloc[row]
+        formatter = Formatter()
+        parts = list(formatter.parse(self._label_template(request)))
+        needs_label = any(field == "label" for _, field, _, _ in parts) or any(
+            field == "label"
+            for _, _, spec, _ in parts
+            for _, field, _, _ in formatter.parse(spec or "")
+        )
         label = None
+        if needs_label and request.label_column is None:
+            raise ValueError("{label} requires label_column.")
         if request.label_column is not None:
             if request.label_column not in item.df.columns:
                 raise ValueError(f"Label column {request.label_column!r} not found.")
-            label = item.df[request.label_column].iloc[row]
-            if pd.isna(label):
-                return None
+            if needs_label:
+                label = item.df[request.label_column].iloc[row]
+                if pd.isna(label):
+                    return None
         if pd.isna(value):
             return None
         try:
-            if request.value_format is not None:
-                value = format(value, request.value_format)
-            if request.text is not None:
-                return request.text.format(
-                    series=item.label if item.label is not None else str(item.y),
-                    value=value,
-                    label=label,
-                )
-            if request.value_format is not None:
-                return value
-            return self._stylist.tick_formatter(request.fmt or "{:.0f}")(value, 0)
+            values = {
+                "series": item.label if item.label is not None else str(item.y),
+                "value": value,
+                "label": label,
+            }
+            output = []
+            for literal, field, spec, conversion in parts:
+                output.append(literal)
+                if field is None:
+                    continue
+                if field == "value" and not spec and conversion is None:
+                    rendered = self._stylist.format_label_value(
+                        value,
+                        format="number" if request.format is None else request.format,
+                        decimals=request.decimals,
+                        thousands=False if request.thousands is None else request.thousands,
+                    )
+                else:
+                    converted = values[field]
+                    if conversion is not None:
+                        converted = formatter.convert_field(converted, conversion)
+                    expanded_spec = formatter.vformat(spec or "", (), values)
+                    rendered = formatter.format_field(converted, expanded_spec)
+                output.append(rendered)
+            return "".join(output)
         except (ValueError, TypeError, KeyError, IndexError) as error:
             raise ValueError(
                 f"Cannot format label for series {item.y!r}, row {row}."
