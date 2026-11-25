@@ -269,9 +269,9 @@ New highlights use theme-based emphasis. There is no separate endpoint selector.
 For more examples, explore the demo notebooks:
 
 - [Bar charts](snippets/bar_chart_demo.ipynb): grouped and stacked bars,
-  orientation, category ordering, and highlighting.
-- [Line charts](snippets/line_chart_demo.ipynb): comparisons, end labels, and
-  point markers.
+  orientation, widths/gaps, category ordering, basic styling, legends, and export.
+- [Line charts](snippets/line_chart_demo.ipynb): single and multiple series,
+  basic line/marker styling, axes, legends, and export.
 - [Highlighting](snippets/highlighting_demo.ipynb): parameter reference and
   focused examples for line/point emphasis, bar fills and borders, opacity,
   editable playgrounds, and export.
