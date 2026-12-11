@@ -9,7 +9,7 @@ types focused on their data while sharing consistent presentation behavior.
 | --- | --- | --- |
 | `Chart` | Abstract base owning series, drawing lifecycle, limits, number formatting, and display/export. | [chart.py](../src/datavizlib/chart.py) |
 | `LineChart` / `BarChart` | Chart-specific validation, marks, and finishing behavior. | [line.py](../src/datavizlib/charts/line.py), [bar.py](../src/datavizlib/charts/bar.py) |
-| `Series` | Stores a DataFrame reference, column keys, resolved color, label, and mark-specific styles. | [series.py](../src/datavizlib/charts/series.py) |
+| `Series` | Stores a DataFrame reference, column keys, baseline styles, and highlight/label settings; shares basic intake checks. | [series.py](../src/datavizlib/charts/series.py) |
 | `Frame` | Owns the Matplotlib figure and axes and arranges chart text, axis labels, and surrounding structure. | [frame.py](../src/datavizlib/frame.py) |
 | `Stylist` | Applies theme backgrounds, spines, tick/legend fonts, and text styles, and creates number formatters. | [stylist.py](../src/datavizlib/stylist.py) |
 | `Theme` | Defines semantic data colors, backgrounds, typography, and spine visibility. | [theme.py](../src/datavizlib/theme.py) |
@@ -39,11 +39,14 @@ Explore uses grey for every foreground role. Explain uses grey for data, axes,
 ticks, subtitle, and footnote, with blue highlights and a black title. Both have
 white backgrounds and no separate muted-data role. Custom themes can still
 override each role independently.
-Bar highlighting resolves an omitted or None color from the chart's shared
-stylist theme. Explicit highlight colors override the theme and leave unselected
-bars unchanged. `Frame.build()` applies figure/axes backgrounds and styles
+Highlighting defaults to the theme highlight color independently of other
+styling arguments; repeated calls merge supplied properties without resetting
+earlier overrides. Other properties retain their existing settings, and
+unselected data is unchanged. `Frame.build()` applies figure/axes backgrounds and styles
 titles, supporting text, labels, ticks, offsets, and legends with the theme's
-font family. Line end labels use the same family. Rendering and saving share the
+font family. Direct labels use the same family. Inside bar labels choose black or
+white for contrast with the fill and chart backgrounds unless a text color is
+explicitly supplied. Rendering and saving share the
 same styling path; explicit Matplotlib export overrides remain supported.
 
 ## Chart lifecycle
@@ -51,12 +54,43 @@ same styling path; explicit Matplotlib export overrides remain supported.
 `add_data()` validates inputs, resolves colors, and stores series without drawing.
 Chainable methods configure how those series will be rendered.
 
+`highlight()` and `label()` store settings on already-added series. Selections
+retain data values rather than display indices. `Chart` shares small helpers for
+selection, common validation, and label content; chart types interpret their own
+selectors and control rendering and placement. `Stylist` resolves text appearance
+and number formatting without inspecting series data. `Series` is storage, not a
+rendering or selection engine.
+
+Label requests retain supplied options so `Chart` can merge overlapping
+selections without resetting unrelated settings. The merged requests are
+validated before any new request is stored. Content presets and custom templates
+are alternatives; explicit numeric templates replace earlier ordinary number
+options. `Stylist` formats plain values and `{value}` consistently, preserving
+fractional precision unless `decimals` is supplied. `spacing` controls the gap
+from data, with an effective default of 6 points. No additional public formatter
+objects or configuration hierarchy are introduced.
+
+Line point styling stays in `LineChart`; `at` selects x-values for both markers
+and labels, including first/last observations selected explicitly from the data.
+Line labels inherit point highlight colors unless their text color is explicit.
+Bar labels use the actual
+rectangles drawn by `BarChart`, preserving grouped/stacked geometry and signs in
+both orientations. User settings are validated when configured; retained data
+and selections are checked again when rendered. No separate rendering framework
+or public selection objects are introduced.
+
 Both `show()` and `save()` use the same `_render()` sequence:
 
 1. `_clear_marks()` removes tracked marks and the previous legend.
 2. `_draw_marks()` draws chart-specific marks onto `frame.ax`.
 3. `_apply_finish()` applies limits, number formats, and chart-specific finishes.
 4. `frame.build()` styles the axes and positions chart text.
+
+After this shared sequence, `LineChart` positions labels without explicit offsets
+using the final axes geometry and rendered text bounds. It tries four directions
+with increasing clearance and checks intersections with drawn lines.
+This chart-specific step adds no shared layout engine. Explicit offsets bypass it;
+bar-label placement is unchanged.
 
 The result is displayed or saved; both output methods return `(Figure, Axes)`.
 
